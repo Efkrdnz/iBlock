@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blockbank_film",
+  "version": "1.0.0",
+  "name": "BlockBank film",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blockbank.film.BankFilm"]
+  },
+  "depends": {
+    "blockbank": "*"
+  }
+}

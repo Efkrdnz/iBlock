@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blockcasino-gametest",
+  "version": "1.0.0",
+  "name": "BlockCasino game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.github.efkrdnz.blockcasino.test.CasinoGameTest", "io.github.efkrdnz.blockcasino.test.PokerGameTest"]
+  },
+  "depends": {
+    "blockcasino": "*"
+  }
+}

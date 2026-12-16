@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "blockbank:block/atm_top",
+    "front": "blockbank:block/atm_front",
+    "side": "blockbank:block/atm_side"
+  }
+}

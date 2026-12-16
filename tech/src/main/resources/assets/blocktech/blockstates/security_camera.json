@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "blocktech:block/security_camera"
+    },
+    "facing=down": {
+      "model": "blocktech:block/security_camera",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "blocktech:block/security_camera",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "blocktech:block/security_camera",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "blocktech:block/security_camera",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "blocktech:block/security_camera",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

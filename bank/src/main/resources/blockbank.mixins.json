@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.efkrdnz.blockbank.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MerchantInventoryMixin",
+    "MerchantScreenHandlerMixin",
+    "TradeOfferMixin",
+    "TradeOutputSlotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

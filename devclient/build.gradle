@@ -1,0 +1,43 @@
+// Development only: one client with the phone and every add-on, plus MCEF for the Browser.
+// Started by launch-dev-client.bat (Windows) or ./gradlew :devclient:runClient. It has no code of
+// its own and is never released.
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    implementation project(path: ':phone', configuration: 'namedElements')
+    implementation project(path: ':social', configuration: 'namedElements')
+    implementation project(path: ':tech', configuration: 'namedElements')
+    implementation project(path: ':spy', configuration: 'namedElements')
+    implementation project(path: ':bank', configuration: 'namedElements')
+    implementation project(path: ':casino', configuration: 'namedElements')
+    modLocalRuntime "maven.modrinth:mcef:${project.mcef_version}"
+}
+
+loom {
+    mods {
+        blockphone { sourceSet project(':phone').sourceSets.main }
+        blocksocial { sourceSet project(':social').sourceSets.main }
+        blocktech { sourceSet project(':tech').sourceSets.main }
+        spytech { sourceSet project(':spy').sourceSets.main }
+        blockbank { sourceSet project(':bank').sourceSets.main }
+        blockcasino { sourceSet project(':casino').sourceSets.main }
+    }
+    runs {
+        client {
+            // The game folder (worlds, options, screenshots) is run/ at the top of the repository.
+            runDir '../run'
+        }
+    }
+}
+
+// Nothing to release.
+tasks.named('jar') { enabled = false }
+tasks.named('remapJar') { enabled = false }
+tasks.named('sourcesJar') { enabled = false }
+tasks.named('remapSourcesJar') { enabled = false }

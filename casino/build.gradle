@@ -1,0 +1,73 @@
+dependencies {
+    // Compile against the phone's app API and the bank (bets and winnings go through it),
+    // and load both in the dev client.
+    implementation project(path: ':phone', configuration: 'namedElements')
+    implementation project(path: ':bank', configuration: 'namedElements')
+}
+
+loom {
+    mods {
+        blockphone {
+            sourceSet project(':phone').sourceSets.main
+        }
+        blockbank {
+            sourceSet project(':bank').sourceSets.main
+        }
+        blockcasino {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// In-game tests: a real (headless) server runs them. ./gradlew :casino:runGametest
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'blockcasino-gametest' {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gametest {
+            server()
+            name 'Game Test'
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/gametest/report.xml"
+            runDir 'build/gametest'
+        }
+    }
+}
+
+// A scripted tour for screenshots, only in development: opens the Casino, deals a hand of
+// blackjack and spins the roulette wheel, and saves screenshots in casino/build/demo/screenshots.
+// Needs a display (xvfb-run works). ./gradlew :casino:runDemo
+sourceSets {
+    demo {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'blockcasino-demo' {
+            sourceSet sourceSets.demo
+        }
+    }
+    runs {
+        demo {
+            client()
+            name 'Casino Demo'
+            source sourceSets.demo
+            programArgs '--width', '1280', '--height', '720'
+            runDir 'build/demo'
+        }
+    }
+}

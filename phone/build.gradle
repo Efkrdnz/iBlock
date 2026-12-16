@@ -1,0 +1,47 @@
+loom {
+    mods {
+        blockphone {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    // MCEF (Chromium for Minecraft) powers the Browser app. It is optional: without it the app
+    // explains how to get it, so BlockPhone itself never needs it.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    modCompileOnly "maven.modrinth:mcef:${project.mcef_version}"
+    modLocalRuntime "maven.modrinth:mcef:${project.mcef_version}"
+}
+
+sourceSets {
+    verification {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+tasks.register('checkPhoneBehavior', JavaExec) {
+    group = 'verification'
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    workingDir layout.buildDirectory.get().asFile
+    mainClass = 'io.github.efkrdnz.blockphone.PhoneBehaviorCheck'
+}
+
+tasks.register('checkHandPointer', JavaExec) {
+    group = 'verification'
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    workingDir layout.buildDirectory.get().asFile
+    mainClass = 'io.github.efkrdnz.blockphone.client.handheld.HandPointerTest'
+}
+
+check.dependsOn 'checkPhoneBehavior', 'checkHandPointer'

@@ -1,0 +1,70 @@
+dependencies {
+    // Compile against the phone mod's app API and load it in the dev client.
+    implementation project(path: ':phone', configuration: 'namedElements')
+}
+
+loom {
+    mods {
+        blockphone {
+            sourceSet project(':phone').sourceSets.main
+        }
+        blocktech {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// In-game tests: a real (headless) server runs them. ./gradlew :tech:runGametest
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'blocktech-gametest' {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gametest {
+            server()
+            name 'Game Test'
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/gametest/report.xml"
+            runDir 'build/gametest'
+        }
+    }
+}
+
+// A scripted tour for screenshots, only in development: builds a small scene with cameras and
+// a printer, opens the apps and a live feed, prints a poster, and saves screenshots in
+// tech/build/demo/screenshots. Needs a display (xvfb-run works). ./gradlew :tech:runDemo
+sourceSets {
+    demo {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'blocktech-demo' {
+            sourceSet sourceSets.demo
+        }
+    }
+    runs {
+        demo {
+            client()
+            name 'Tech Demo'
+            source sourceSets.demo
+            programArgs '--width', '1280', '--height', '720'
+            // Use this machine's FFmpeg for MinePro videos instead of downloading one.
+            vmArg '-Dblockphone.ffmpeg=/usr/bin/ffmpeg'
+            runDir 'build/demo'
+        }
+    }
+}

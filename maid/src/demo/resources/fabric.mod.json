@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "maidlink-demo",
+  "version": "1.0.0",
+  "name": "MaidLink demo",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.maidlink.demo.MaidDemo"]
+  },
+  "depends": {
+    "maidlink": "*"
+  }
+}

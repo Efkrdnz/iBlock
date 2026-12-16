@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.efkrdnz.blockphone.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "client.BipedEntityModelMixin",
+    "client.CameraClickMixin",
+    "client.CameraMixin",
+    "client.GameRendererAccessor",
+    "client.GameRendererMixin",
+    "client.HeldItemFeatureRendererMixin",
+    "client.HeldItemRendererMixin",
+    "client.InGameHudMixin",
+    "client.MinecraftClientAccessor",
+    "client.PhoneFontMixin",
+    "client.PhoneLiftMixin",
+    "client.PhoneMouseMixin",
+    "client.SkyGlyphAtlasMixin",
+    "client.SoundManagerAccessor",
+    "client.SoundSystemAccessor",
+    "client.SourceManagerAccessor",
+    "client.SourceMixin",
+    "client.TextRendererAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

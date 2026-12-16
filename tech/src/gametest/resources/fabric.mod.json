@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blocktech-gametest",
+  "version": "1.0.0",
+  "name": "BlockTech game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.github.efkrdnz.blocktech.test.TechGameTest"]
+  },
+  "depends": {
+    "blocktech": "*"
+  }
+}

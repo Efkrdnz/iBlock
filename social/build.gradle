@@ -1,0 +1,43 @@
+dependencies {
+    // Compile against the phone mod's app API and load it in the dev client.
+    implementation project(path: ':phone', configuration: 'namedElements')
+}
+
+sourceSets {
+    verification {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+// No client, window, server or live calls are needed for these routing checks.
+tasks.register('checkContacts', JavaExec) {
+    group = 'verification'
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    workingDir layout.buildDirectory.get().asFile
+    mainClass = 'io.github.efkrdnz.blocksocial.client.messages.ContactNavigationCheck'
+}
+
+check.dependsOn 'checkContacts'
+
+loom {
+    mods {
+        blockphone {
+            sourceSet project(':phone').sourceSets.main
+        }
+        blocksocial {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+tasks.register('checkWebAccess', JavaExec) {
+    group = 'verification'
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    workingDir layout.buildDirectory.get().asFile
+    mainClass = 'io.github.efkrdnz.blocksocial.server.WebAccessCheck'
+}
+
+check.dependsOn 'checkWebAccess'

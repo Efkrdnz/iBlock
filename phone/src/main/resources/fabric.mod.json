@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "blockphone",
+  "version": "${version}",
+  "name": "BlockPhone",
+  "description": "A pixel-art phone with camera, gallery, notes, maps and browsers. Other mods can add their own apps.",
+  "authors": [
+    "efkrdnz"
+  ],
+  "contact": {
+    "sources": "https://github.com/Efkrdnz/iBlock"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/blockphone/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.efkrdnz.blockphone.BlockPhone"
+    ],
+    "client": [
+      "io.github.efkrdnz.blockphone.client.BlockPhoneClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "mcef": "*"
+  },
+  "mixins": [
+    "blockphone.mixins.json"
+  ]
+}

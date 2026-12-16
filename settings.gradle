@@ -1,0 +1,28 @@
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'social-media-mod'
+
+// Base phone mod: camera, gallery, notes, maps, browser (with the optional MCEF mod), app API.
+include 'phone'
+// Social add-on: Blockgram app (world feed now, global feed later). Requires :phone.
+include 'social'
+// Example addon: one app built on the phone's app API. Requires :phone.
+include 'example-app'
+// Hardware add-on: security cameras you watch and turn from the phone, and printers for your photos. Requires :phone.
+include 'tech'
+// Spy add-on: the GhostNet hacking app, for phones, cameras and printers. Requires :phone and :tech.
+include 'spy'
+// Economy add-on: bank accounts, ATMs, transfers and paying villagers with the phone. Requires :phone.
+include 'bank'
+// Casino add-on: blackjack and roulette on the phone, played with BlockBank money. Requires :phone and :bank.
+include 'casino'
+// Development only: one client with the phone and all add-ons (launch-dev-client.bat). Never released.
+include 'devclient'
+// Maid add-on: MaidLink, video calls and AI texting with Touhou Little Maid (Orihime) maids. Requires :phone and :social.
+include 'maid'

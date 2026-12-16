@@ -1,0 +1,34 @@
+// An example addon: one app on BlockPhone, built on the app API. Copy this folder to start
+// your own (and replace the project dependency with BlockPhone's jar or Maven coordinates).
+dependencies {
+    implementation project(path: ':phone', configuration: 'namedElements')
+}
+
+loom {
+    mods {
+        blockphone {
+            sourceSet project(':phone').sourceSets.main
+        }
+        blockphone_example {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+
+sourceSets {
+    verification {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+// Run against the actual example and phone classes without opening a client window.
+tasks.register('checkGames', JavaExec) {
+    group = 'verification'
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    workingDir layout.buildDirectory.get().asFile
+    mainClass = 'io.github.efkrdnz.blockphone.example.GamesCheck'
+}
+check.dependsOn 'checkGames'

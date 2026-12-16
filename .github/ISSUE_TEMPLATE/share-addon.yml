@@ -1,0 +1,67 @@
+name: Share an add-on
+description: Made an app or add-on for BlockPhone? Get it listed in Community add-ons.
+title: "[Add-on] "
+labels: ["community add-on"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for making something for BlockPhone! Fill this in and it can be added to [Community add-ons](https://github.com/Efkrdnz/iBlock/blob/main/docs/COMMUNITY_ADDONS.md).
+        New to making add-ons? See the [tutorial](https://github.com/Efkrdnz/iBlock/blob/main/docs/TUTORIAL.md).
+  - type: input
+    id: name
+    attributes:
+      label: Add-on name
+      placeholder: Coin Flip for BlockPhone
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Download page
+      description: Modrinth, CurseForge or GitHub releases.
+      placeholder: https://modrinth.com/mod/...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What it does
+      description: One or two sentences, as you'd like them in the list.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft and BlockPhone versions
+      placeholder: Minecraft 1.21.1, BlockPhone 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: needs
+    attributes:
+      label: Other mods it needs
+      placeholder: None, or BlockBank
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where it must be installed
+      options:
+        - Client only
+        - Client and server
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source code or license
+      placeholder: https://github.com/you/coinflip (MIT)
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: It doesn't include BlockPhone's jar or any other mod's jar.
+          required: true
+        - label: It doesn't claim to be an official BlockPhone add-on.
+          required: true

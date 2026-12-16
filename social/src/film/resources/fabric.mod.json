@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blocksocial_film",
+  "version": "1.0.0",
+  "name": "BlockSocial film",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blocksocial.film.SocialFilm"]
+  },
+  "depends": {
+    "blocksocial": "*"
+  }
+}

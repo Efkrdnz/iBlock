@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "blockbank:block/atm" },
+    "facing=east": { "model": "blockbank:block/atm", "y": 90 },
+    "facing=south": { "model": "blockbank:block/atm", "y": 180 },
+    "facing=west": { "model": "blockbank:block/atm", "y": 270 }
+  }
+}

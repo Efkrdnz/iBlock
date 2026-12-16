@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blocktech-demo",
+  "version": "1.0.0",
+  "name": "BlockTech demo tour",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blocktech.demo.TechDemo"]
+  },
+  "depends": {
+    "blocktech": "*"
+  }
+}

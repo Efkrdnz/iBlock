@@ -1,0 +1,9 @@
+title: BlockPhone
+description: A pixel-art phone for Minecraft, and how to make your own apps for it.
+theme: jekyll-theme-cayman
+# Internal planning notes stay in the repository, off the site.
+exclude:
+  - DESIGN.md
+  - release/README.md
+  - release/FOOTAGE.md
+  - release/VIDEO.md

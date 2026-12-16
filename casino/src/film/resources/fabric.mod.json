@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blockcasino_film",
+  "version": "1.0.0",
+  "name": "BlockCasino film",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blockcasino.client.CasinoFilm"]
+  },
+  "depends": {
+    "blockcasino": "*"
+  }
+}

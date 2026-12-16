@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "spytech-gametest",
+  "version": "1.0.0",
+  "name": "Spy Tech game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.github.efkrdnz.spytech.test.SpyGameTest"]
+  },
+  "depends": {
+    "spytech": "*"
+  }
+}

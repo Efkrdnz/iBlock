@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "blockcasino",
+  "version": "${version}",
+  "name": "BlockCasino",
+  "description": "A casino on your BlockPhone: blackjack against a villager dealer and European roulette, played with the emeralds in your BlockBank account.",
+  "authors": ["efkrdnz"],
+  "contact": {
+    "sources": "https://github.com/Efkrdnz/iBlock"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/blockcasino/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.efkrdnz.blockcasino.BlockCasino"],
+    "client": ["io.github.efkrdnz.blockcasino.client.BlockCasinoClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "blockphone": "*",
+    "blockbank": "*"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "GEG",
+    "IRI"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "minecraft:glass_pane" },
+    "E": { "item": "minecraft:emerald" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": { "id": "blockbank:atm", "count": 1 }
+}

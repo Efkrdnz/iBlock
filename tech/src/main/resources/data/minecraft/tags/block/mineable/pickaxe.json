@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "blocktech:security_camera",
+    "blocktech:printer"
+  ]
+}

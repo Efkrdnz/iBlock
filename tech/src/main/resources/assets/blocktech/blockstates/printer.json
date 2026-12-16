@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "blocktech:block/printer"
+    },
+    "facing=east": {
+      "model": "blocktech:block/printer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "blocktech:block/printer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "blocktech:block/printer",
+      "y": 270
+    }
+  }
+}

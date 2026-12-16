@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "blockphone_film",
+  "version": "1.0.0",
+  "name": "BlockPhone Film",
+  "description": "Development only: films clips for the mod page.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blockphone.film.PhoneFilm"]
+  },
+  "depends": {
+    "blockphone": "*"
+  }
+}

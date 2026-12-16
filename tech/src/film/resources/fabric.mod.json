@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blocktech_film",
+  "version": "1.0.0",
+  "name": "BlockTech film",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blocktech.film.TechFilm"]
+  },
+  "depends": {
+    "blocktech": "*"
+  }
+}

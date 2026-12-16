@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blockbank-gametest",
+  "version": "1.0.0",
+  "name": "BlockBank game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.github.efkrdnz.blockbank.test.BankGameTest"]
+  },
+  "depends": {
+    "blockbank": "*"
+  }
+}

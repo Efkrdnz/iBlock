@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "blockphone_example",
+  "version": "${version}",
+  "name": "BlockPhone Example App",
+  "description": "A small example of a BlockPhone addon: an app with a screen, a view for the phone in hand, a badge, notifications, a settings page and a wallpaper.",
+  "authors": ["efkrdnz"],
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blockphone.example.ExampleApp"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "blockphone": "*"
+  }
+}

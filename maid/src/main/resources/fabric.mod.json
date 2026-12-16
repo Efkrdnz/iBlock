@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "maidlink",
+  "version": "${version}",
+  "name": "MaidLink",
+  "description": "A phone app for Touhou Little Maid: video call your maids and text them. They answer with an AI model of your choice (Claude, Gemini, GPT or any OpenAI-compatible server) and know what they carry, what they're doing and what's around them.",
+  "authors": [
+    "efkrdnz"
+  ],
+  "contact": {
+    "sources": "https://github.com/Efkrdnz/iBlock"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/maidlink/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.efkrdnz.maidlink.MaidLink"
+    ],
+    "client": [
+      "io.github.efkrdnz.maidlink.client.MaidLinkClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "blockphone": "*",
+    "blocksocial": "*",
+    "touhou_little_maid": "*"
+  }
+}

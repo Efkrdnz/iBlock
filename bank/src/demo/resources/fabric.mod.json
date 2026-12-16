@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blockbank-demo",
+  "version": "1.0.0",
+  "name": "BlockBank demo tour",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blockbank.demo.BankDemo"]
+  },
+  "depends": {
+    "blockbank": "*"
+  }
+}

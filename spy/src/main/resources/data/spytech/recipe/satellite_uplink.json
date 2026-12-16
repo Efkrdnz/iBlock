@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "tools",
+  "pattern": [
+    " D ",
+    "ECE",
+    "IRI"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:daylight_detector"
+    },
+    "E": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "spytech:ghostnet_chip"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "spytech:satellite_uplink",
+    "count": 1
+  }
+}

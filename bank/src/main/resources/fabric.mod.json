@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "blockbank",
+  "version": "${version}",
+  "name": "BlockBank",
+  "description": "Online banking for BlockPhone: a bank account in emeralds, ATMs to pay in and take out, transfers to other players, and paying villagers by putting your phone in the trade slot.",
+  "authors": ["efkrdnz"],
+  "contact": {
+    "sources": "https://github.com/Efkrdnz/iBlock"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/blockbank/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.efkrdnz.blockbank.BlockBank"],
+    "client": ["io.github.efkrdnz.blockbank.client.BlockBankClient"]
+  },
+  "mixins": ["blockbank.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "blockphone": "*"
+  }
+}

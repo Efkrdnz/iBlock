@@ -1,0 +1,17 @@
+{
+  "app.blockphone_example.timing": "On Beat",
+  "app.blockphone_example.timing.description": "Tap when the marker hits green. How long can you keep your streak?",
+  "timing.blockphone_example.hint": "Tap on green",
+  "app.blockphone_example.pinger": "Pinger",
+  "app.blockphone_example.pinger.description": "An example app from the BlockPhone Example App mod. Press Ping to get a notification and a badge on the icon.",
+  "pinger.blockphone_example.count": "Pings: %s",
+  "pinger.blockphone_example.ping": "Ping!",
+  "pinger.blockphone_example.help": "Each ping posts a phone notification. Turn them off in Settings > Notifications, or change the text in Settings > Apps > Pinger.",
+  "pinger.blockphone_example.hand_hint": "Enter: ping",
+  "pinger.blockphone_example.toast": "Ping #%s",
+  "pinger.blockphone_example.toast.loud": "Hello from an addon app!",
+  "pinger.blockphone_example.loud.help": "Show a second line of text in Pinger's notifications.",
+  "pinger.blockphone_example.loud.on": "Second line: on",
+  "pinger.blockphone_example.loud.off": "Second line: off",
+  "wallpaper.blockphone_example.stripes": "Stripes"
+}

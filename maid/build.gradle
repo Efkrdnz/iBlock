@@ -1,0 +1,93 @@
+// Touhou Little Maid: Orihime is on Modrinth's Maven. Only its artifacts come from there.
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+dependencies {
+    // The phone's app API and its cameras, and BlockSocial, whose Messages app texts and calls maids.
+    implementation project(path: ':phone', configuration: 'namedElements')
+    implementation project(path: ':social', configuration: 'namedElements')
+    // Players install Touhou Little Maid themselves; it is only on the dev and test classpath.
+    modCompileOnly "maven.modrinth:touhoulittlemaid-orihime:${project.tlm_version}"
+    modLocalRuntime "maven.modrinth:touhoulittlemaid-orihime:${project.tlm_version}"
+    modLocalRuntime "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
+    // Forge Config API Port ships these inside its jar, but the dev launcher doesn't load them from there.
+    localRuntime 'com.electronwill.night-config:core:3.8.0'
+    localRuntime 'com.electronwill.night-config:toml:3.8.0'
+    // Touhou Little Maid ships the JavaScript engine for its model animations the same way.
+    localRuntime 'org.openjdk.nashorn:nashorn-core:15.4'
+}
+
+loom {
+    mods {
+        blockphone {
+            sourceSet project(':phone').sourceSets.main
+        }
+        blocksocial {
+            sourceSet project(':social').sourceSets.main
+        }
+        maidlink {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// In-game tests with a real Touhou Little Maid maid: ./gradlew :maid:runGametest
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'maidlink-gametest' {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gametest {
+            server()
+            name 'MaidLink Game Test'
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/gametest/report.xml"
+            runDir 'build/gametest'
+        }
+    }
+}
+
+// A scripted tour for screenshots, with a pretend AI server on this computer, so no key is
+// needed. Saves screenshots in maid/build/demo/screenshots. Needs a display (xvfb-run works).
+// ./gradlew :maid:runDemo
+sourceSets {
+    demo {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'maidlink-demo' {
+            sourceSet sourceSets.demo
+        }
+    }
+    runs {
+        demo {
+            client()
+            name 'MaidLink Demo'
+            source sourceSets.demo
+            programArgs '--width', '1280', '--height', '720'
+            runDir 'build/demo'
+        }
+    }
+}

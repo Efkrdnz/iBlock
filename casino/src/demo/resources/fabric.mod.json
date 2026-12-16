@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blockcasino-demo",
+  "version": "1.0.0",
+  "name": "BlockCasino demo tour",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blockcasino.client.CasinoDemo"]
+  },
+  "depends": {
+    "blockcasino": "*"
+  }
+}

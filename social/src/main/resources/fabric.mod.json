@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "blocksocial",
+  "version": "${version}",
+  "name": "BlockSocial",
+  "description": "Blockgram, Messages and BlockWeb for BlockPhone: share photos, chat and make little websites with the players of your world. Everything is saved in the world.",
+  "authors": ["efkrdnz"],
+  "contact": {
+    "sources": "https://github.com/Efkrdnz/iBlock"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/blocksocial/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.efkrdnz.blocksocial.BlockSocial"],
+    "client": ["io.github.efkrdnz.blocksocial.client.BlockSocialClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "blockphone": "*"
+  }
+}

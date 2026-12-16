@@ -1,0 +1,73 @@
+dependencies {
+    // Compile against the phone's app API and BlockTech's cameras, and load both in the dev client.
+    implementation project(path: ':phone', configuration: 'namedElements')
+    implementation project(path: ':tech', configuration: 'namedElements')
+}
+
+loom {
+    mods {
+        blockphone {
+            sourceSet project(':phone').sourceSets.main
+        }
+        blocktech {
+            sourceSet project(':tech').sourceSets.main
+        }
+        spytech {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// In-game tests: a real (headless) server runs them. ./gradlew :spy:runGametest
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'spytech-gametest' {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gametest {
+            server()
+            name 'Spy Game Test'
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/gametest/report.xml"
+            runDir 'build/gametest'
+        }
+    }
+}
+
+// A scripted tour for screenshots, only in development: hacks a phone, a camera and a printer
+// and saves screenshots in spy/build/demo/screenshots. Needs a display (xvfb-run works).
+// ./gradlew :spy:runDemo
+sourceSets {
+    demo {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'spytech-demo' {
+            sourceSet sourceSets.demo
+        }
+    }
+    runs {
+        demo {
+            client()
+            name 'Spy Demo'
+            source sourceSets.demo
+            programArgs '--width', '1280', '--height', '720'
+            vmArg '-Dblockphone.ffmpeg=/usr/bin/ffmpeg'
+            runDir 'build/demo'
+        }
+    }
+}

@@ -1,0 +1,5 @@
+{
+  "app.blockphone_example.timing": "Tam Zamanında",
+  "app.blockphone_example.timing.description": "İşaretçi yeşile geldiğinde dokun. Kaç kez üst üste tutturabilirsin?",
+  "timing.blockphone_example.hint": "Yeşilde dokun"
+}

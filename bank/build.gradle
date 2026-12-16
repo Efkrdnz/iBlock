@@ -1,0 +1,68 @@
+dependencies {
+    // Compile against the phone mod's app API and load it in the dev client.
+    implementation project(path: ':phone', configuration: 'namedElements')
+}
+
+loom {
+    mods {
+        blockphone {
+            sourceSet project(':phone').sourceSets.main
+        }
+        blockbank {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// In-game tests: a real (headless) server runs them. ./gradlew :bank:runGametest
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'blockbank-gametest' {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gametest {
+            server()
+            name 'Game Test'
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/gametest/report.xml"
+            runDir 'build/gametest'
+        }
+    }
+}
+
+// A scripted tour for screenshots, only in development: makes a flat world, fills in a few
+// payments, opens each Bank screen and a villager trade paid by phone, and saves screenshots
+// in bank/build/demo/screenshots. Needs a display (xvfb-run works). ./gradlew :bank:runDemo
+sourceSets {
+    demo {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        'blockbank-demo' {
+            sourceSet sourceSets.demo
+        }
+    }
+    runs {
+        demo {
+            client()
+            name 'Bank Demo'
+            source sourceSets.demo
+            programArgs '--width', '1280', '--height', '720'
+            runDir 'build/demo'
+        }
+    }
+}

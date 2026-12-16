@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "maidlink-gametest",
+  "version": "1.0.0",
+  "name": "MaidLink game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.github.efkrdnz.maidlink.test.MaidGameTest"]
+  },
+  "depends": {
+    "maidlink": "*"
+  }
+}

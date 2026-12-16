@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "spytech-demo",
+  "version": "1.0.0",
+  "name": "Spy Tech demo",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.spytech.demo.SpyDemo"]
+  },
+  "depends": {
+    "spytech": "*"
+  }
+}

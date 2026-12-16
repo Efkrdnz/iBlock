@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "spytech_film",
+  "version": "1.0.0",
+  "name": "Spy Tech film",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.spytech.film.SpyFilm"]
+  },
+  "depends": {
+    "spytech": "*"
+  }
+}

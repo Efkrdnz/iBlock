@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "spytech",
+  "version": "${version}",
+  "name": "Spy Tech",
+  "description": "Hacker tools for Minephone and BlockTech. The GhostNet app and a GhostNet Chip let you bug other players' phones, see through their eyes, ring and track them, hijack and jam security cameras, tap pet MinePros and make printers spit out junk. A Firewall Chip and a phone scan keep you safe.",
+  "authors": ["efkrdnz"],
+  "contact": {
+    "sources": "https://github.com/Efkrdnz/iBlock"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/spytech/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.efkrdnz.spytech.SpyTech"],
+    "client": ["io.github.efkrdnz.spytech.client.SpyTechClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "blockphone": "*",
+    "blocktech": "*"
+  }
+}
