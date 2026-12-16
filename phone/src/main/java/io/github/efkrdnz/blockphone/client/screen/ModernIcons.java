@@ -234,13 +234,7 @@ public final class ModernIcons {
                 line(p,0x53EFB6,6,14+i*9,32-h,14+i*9,32+h);
             }
         });
-        tile(g, "blockphone:settings", 0xA1B2CE, 0x384B70, p -> {
-            for (int i=0;i<3;i++) {
-                int y = 18+i*14;
-                line(p,0xD0E1FB,4,13,y,51,y); disk(p,i==1 ? 39 : 24,y,6,0xFFFFFF);
-                disk(p,i==1 ? 39 : 24,y,3,0x344C74);
-            }
-        });
+        tile(g, "blockphone:settings", 0xECEEF2, 0x969BA5, ModernIcons::settings);
         tile(g, "blockphone:store", 0x2BBAFF, 0x0758EF, p -> {
             p.setPaint(new GradientPaint(32, 0, new Color(0x28C3FF), 32, 64, new Color(0x0960F5)));
             p.fillRect(0, 0, 64, 64);
@@ -335,6 +329,41 @@ public final class ModernIcons {
         atlas = MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("iblock_modern", texture);
         texture.setFilter(true, false);
         return atlas;
+    }
+
+    private static void settings(Graphics2D g) {
+        // Recessed bezel and toothed outer ring.
+        disk(g, 32, 33, 27, 0xECEEF3);
+        disk(g, 32, 32, 27, 0x858992);
+        disk(g, 32, 32, 26, 0x474A52);
+        disk(g, 32, 32, 22, 0x191C22);
+        teeth(g, 28, 21, 5, 0xB9BEC7);
+        disk(g, 32, 32, 21, 0x101218);
+
+        // Offset the shadow below the three-spoke wheel.
+        g.translate(0, 1);
+        teeth(g, 20, 15, 5, 0x080A10);
+        disk(g, 32, 32, 17, 0x080A10);
+        g.translate(0, -1);
+        teeth(g, 20, 15, 5, 0xE0E3E8);
+        g.setPaint(new GradientPaint(32, 14, Color.WHITE, 32, 50, new Color(0xA6ACB7)));
+        g.fillOval(15, 15, 34, 34);
+        disk(g, 32, 32, 13, 0x343740);
+        disk(g, 32, 33, 12, 0x565B65);
+        for (int i = 0; i < 3; i++) {
+            line(g, 0xD7DBE2, 4, 32, 32, 32, 18);
+            g.rotate(2 * Math.PI / 3, 32, 32);
+        }
+        disk(g, 32, 32, 7, 0xEAECF0);
+        disk(g, 32, 32, 4, 0x393C45);
+    }
+
+    private static void teeth(Graphics2D g, int count, int radius, int length, int color) {
+        g.setColor(new Color(color));
+        for (int i = 0; i < count; i++) {
+            g.fillRoundRect(31, 32 + radius, 2, length, 1, 1);
+            g.rotate(2 * Math.PI / count, 32, 32);
+        }
     }
 
     private static void tile(Graphics2D sheet, String key, int light, int dark, java.util.function.Consumer<Graphics2D> paint) {
