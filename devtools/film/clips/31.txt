@@ -1,0 +1,29 @@
+a: key ESCAPE
+a: reset
+a: scmd tp Alice 637 64 812 -60 5
+a: scmd time set 6000
+a: toasts 1
+a: pointer 1
+a: home
+a: wait 15
+rec 31-satellite-strike a
+a: wait 15
+a: app spytech:ghostnet
+a: wait 40
+a: tap 480 373 14
+a: wait 80
+a: tap 440 330 16
+a: wait 30
+a: tap 740 190 10
+a: wait 10
+a: tap 740 190 6
+a: wait 25
+a: tap 690 487 14
+a: wait 60
+a: key ESCAPE
+a: wait 10
+a: close
+a: pointer 0
+a: lookat 665 66 829 14
+a: wait 330
+stop
