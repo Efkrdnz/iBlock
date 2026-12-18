@@ -152,8 +152,104 @@ public final class ShowFilm implements ClientModInitializer {
         }
     }
 
+    private static boolean firewallBot;
+    private static int botCooldown;
+    private static int botIndex = -1;
+    private static long botSeenAt;
+
+    private static Object read(Object target, String name) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(target);
+    }
+
+    private static Object call(Object target, String name, Class<?>[] types, Object... args) throws ReflectiveOperationException {
+        java.lang.reflect.Method method = target.getClass().getDeclaredMethod(name, types);
+        method.setAccessible(true);
+        return method.invoke(target, args);
+    }
+
+    /** Plays the firewall mini-game the way a careful player would: reads the screen, then clicks or presses. */
+    private static void playFirewall(MinecraftClient client) {
+        if (!firewallBot || client.currentScreen == null
+                || !client.currentScreen.getClass().getSimpleName().equals("FirewallScreen")) {
+            botIndex = -1;
+            return;
+        }
+        if (botCooldown > 0) {
+            botCooldown--;
+            return;
+        }
+        Object screen = client.currentScreen;
+        try {
+            int ms = (int) call(screen, "ms", new Class<?>[0]);
+            if (read(screen, "result") != null || ms < 2_300) {
+                return;
+            }
+            Object filter = read(screen, "filter");
+            Object trace = read(screen, "trace");
+            Object sweep = read(screen, "sweep");
+            if (filter != null) {
+                Object play = read(screen, "filterPlay");
+                int index = (int) read(play, "index");
+                if (index != botIndex) {
+                    botIndex = index;
+                    botSeenAt = System.currentTimeMillis();
+                    return;
+                }
+                java.util.List<?> packets = (java.util.List<?>) read(filter, "packets");
+                if (index >= packets.size() || System.currentTimeMillis() - botSeenAt < 800) {
+                    return;
+                }
+                Object packet = packets.get(index);
+                boolean bad = (boolean) packet.getClass().getMethod("bad").invoke(packet);
+                Film.key(bad ? GLFW.GLFW_KEY_D : GLFW.GLFW_KEY_A);
+                botCooldown = 12;
+            } else if (trace != null) {
+                Object play = read(screen, "tracePlay");
+                boolean[] blocked = (boolean[]) read(play, "blocked");
+                int[] ruleAt = (int[]) read(play, "ruleAt");
+                int[] cut = (int[]) trace.getClass().getMethod("solve").invoke(trace);
+                for (int n : cut) {
+                    if (!blocked[n] && ruleAt[n] <= 0) {
+                        int x = (int) call(screen, "nodeX", new Class<?>[] {int.class}, n);
+                        int y = (int) call(screen, "nodeY", new Class<?>[] {int.class}, n);
+                        Film.moveTo(x, y, 6);
+                        Film.waitTicks(2);
+                        Film.tap();
+                        botCooldown = 16;
+                        return;
+                    }
+                }
+            } else if (sweep != null) {
+                Object play = read(screen, "sweepPlay");
+                java.util.List<?> opens = (java.util.List<?>) read(sweep, "opens");
+                for (int i = 0; i < opens.size(); i++) {
+                    Object open = opens.get(i);
+                    int at = (int) open.getClass().getMethod("at").invoke(open);
+                    int port = (int) open.getClass().getMethod("port").invoke(open);
+                    boolean up = (boolean) sweep.getClass().getMethod("open", play.getClass(), int.class, int.class)
+                            .invoke(sweep, play, i, ms);
+                    if (up && ms - at > 350) {
+                        int x = (int) call(screen, "portX", new Class<?>[] {int.class}, port);
+                        int y = (int) call(screen, "portY", new Class<?>[] {int.class}, port);
+                        Film.moveTo(x, y, 5);
+                        Film.waitTicks(2);
+                        Film.tap();
+                        botCooldown = 12;
+                        return;
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            System.out.println("[show] firewall bot: " + e);
+            firewallBot = false;
+        }
+    }
+
     private static void tick(MinecraftClient client) {
         quietCallWarnings();
+        playFirewall(client);
         if (busy || client.player == null) {
             return;
         }
@@ -254,6 +350,33 @@ public final class ShowFilm implements ClientModInitializer {
             case "toasts" -> Film.run(() -> Film.clearToasts = "0".equals(a[0]));
             case "hud" -> Film.run(() -> c.options.hudHidden = "0".equals(a[0]));
             case "slot" -> Film.run(() -> c.player.getInventory().selectedSlot = Integer.parseInt(a[0]));
+            case "fwbot" -> firewallBot = !"0".equals(a[0]);
+            case "bind" -> Film.run(() -> {
+                for (KeyBinding binding : c.options.allKeys) {
+                    if (binding.getTranslationKey().equals(a[0])) {
+                        binding.setBoundKey("none".equals(a[1]) ? net.minecraft.client.util.InputUtil.UNKNOWN_KEY
+                                : net.minecraft.client.util.InputUtil.Type.KEYSYM.createFromCode(glfw(a[1])));
+                    }
+                }
+                KeyBinding.updateKeysByCode();
+            });
+            case "unjail" -> Film.run(() -> {
+                var server = c.getServer();
+                server.execute(() -> {
+                    try {
+                        Class<?> jail = Class.forName("io.github.efkrdnz.spytech.server.Jailbreak");
+                        jail.getMethod("reset", net.minecraft.server.MinecraftServer.class).invoke(null, server);
+                        var sync = jail.getDeclaredMethod("sync",
+                                net.minecraft.server.network.ServerPlayerEntity.class, boolean.class);
+                        sync.setAccessible(true);
+                        for (var player : server.getPlayerManager().getPlayerList()) {
+                            sync.invoke(null, player, false);
+                        }
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                });
+            });
             case "calm" -> Film.run(() -> {
                 c.getTutorialManager().setStep(TutorialStep.NONE);
                 c.options.getViewDistance().setValue(a.length > 0 ? Integer.parseInt(a[0]) : 8);

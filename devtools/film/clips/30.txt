@@ -1,0 +1,22 @@
+a: reset
+b: reset
+a: pointer 0
+b: pointer 1
+b: toasts 1
+a: toasts 1
+b: fwbot 1
+a: scmd tp Alice 637 64 812 -30 5
+a: scmd tp Bob 641 64 816 150 5
+a: wait 20
+rec 30-firewall-defense ab
+a: wait 20
+a: key G
+a: wait 35
+a: lookat 641.5 66.35 816.5 12
+a: wait 25
+a: key 1
+a: wait 45
+b: key G
+sleep 24
+a: wait 60
+stop

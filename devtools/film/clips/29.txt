@@ -1,0 +1,34 @@
+a: reset
+b: reset
+a: pointer 0
+b: pointer 0
+b: toasts 1
+a: toasts 1
+a: scmd kill @e[type=item]
+a: scmd tp Alice 637 64 812 -30 5
+a: scmd tp Bob 641 64 816 150 5
+a: wait 20
+rec 29-hack-phone ab
+a: wait 20
+a: key G
+a: wait 40
+a: lookat 641.5 66.35 816.5 12
+a: wait 30
+a: key 1
+a: wait 150
+a: key 1
+a: wait 110
+a: key ESCAPE
+a: wait 25
+a: key 2
+a: wait 110
+a: key 3
+a: wait 70
+a: key G
+a: wait 20
+b: pointer 1
+b: app spytech:security
+b: wait 40
+b: tap 480 191 12
+b: wait 160
+stop

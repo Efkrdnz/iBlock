@@ -1,0 +1,27 @@
+a: reset
+a: bind key.blockphone.camera.gallery none
+a: unjail
+a: scmd tp Alice 637 64 812 -30 5
+a: scmd tp Bob 642 64 811 0 8
+a: toasts 1
+a: pointer 0
+a: slot 1
+a: wait 30
+rec 27-jailbreak a
+a: wait 25
+a: hold use 1
+a: wait 1
+a: hold use 0
+a: wait 70
+a: slot 0
+a: wait 10
+a: pointer 1
+a: home
+a: wait 25
+a: scroll -1
+a: wait 40
+a: app spytech:ghostnet
+a: wait 60
+a: scroll -3
+a: wait 50
+stop

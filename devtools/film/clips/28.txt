@@ -1,0 +1,33 @@
+a: reset
+b: reset
+a: pointer 0
+b: pointer 0
+b: toasts 1
+a: scmd tp Alice 637 64 812 -30 5
+a: scmd tp Bob 642 64 811 0 8
+a: wait 20
+rec 28-hack-devices ab
+a: wait 20
+a: key G
+a: wait 45
+a: lookat 640.5 66.6 818.3 12
+a: wait 30
+a: key 1
+a: wait 110
+a: key 1
+a: wait 110
+a: key ESCAPE
+a: wait 25
+a: lookat 645.5 64.6 816.5 14
+a: wait 30
+a: key 1
+a: wait 130
+a: key 2
+a: wait 160
+a: lookat 640.5 66.6 818.3 14
+a: wait 25
+a: key 3
+a: wait 220
+a: key G
+a: wait 30
+stop
