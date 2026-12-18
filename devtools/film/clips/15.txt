@@ -1,0 +1,56 @@
+a: close
+a: reset
+a: os sky
+a: calm 7
+a: scmd setblock 645 64 816 minecraft:air
+a: scmd kill @e[type=item]
+a: scmd clear Alice
+a: scmd give Alice blockphone:phone
+a: scmd give Alice blockbank:atm
+a: scmd give Alice minecraft:emerald 48
+a: scmd bank set Alice 250
+a: scmd tp Alice 643 64 816 -90 35
+a: slot 1
+a: pointer 0
+a: wait 20
+rec 15-bank a
+a: wait 25
+a: hold use 1
+a: wait 1
+a: hold use 0
+a: wait 30
+a: slot 2
+a: look -90 28 6
+a: wait 15
+a: move 700 420 1
+a: pointer 1
+a: hold use 1
+a: wait 1
+a: hold use 0
+a: wait 30
+a: tap 480 187 10
+a: wait 5
+a: type 20
+a: wait 10
+a: tap 412 221 10
+a: wait 35
+a: tap 480 256 10
+a: wait 35
+a: tap 480 187 10
+a: type 100
+a: wait 10
+a: tap 548 221 10
+a: wait 40
+a: key ESCAPE
+a: wait 10
+a: slot 0
+a: look -60 5 10
+a: wait 10
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: tap 444 260 10
+a: wait 70
+stop
+a: reset

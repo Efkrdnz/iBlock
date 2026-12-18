@@ -1,0 +1,63 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd setblock 645 64 816 minecraft:air
+a: scmd clear Alice minecraft:filled_map
+a: scmd clear Alice minecraft:paper
+a: scmd clear Alice minecraft:ink_sac
+a: scmd give Alice minecraft:paper 16
+a: scmd give Alice minecraft:ink_sac 8
+a: scmd tp Alice 643 64 816 -90 35
+a: wait 20
+a: slot 3
+a: pointer 0
+a: wait 10
+rec 13-printer a
+a: wait 25
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: slot 6
+a: wait 12
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 25
+a: slot 7
+a: wait 12
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: slot 0
+a: look -90 12 10
+a: wait 10
+a: move 700 420 1
+a: pointer 1
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: tap 374 342 10
+a: wait 30
+a: tap 480 150 10
+a: wait 30
+a: tap 385 145 10
+a: wait 30
+a: tap 568 295 10
+a: wait 25
+a: tap 480 481 10
+a: wait 50
+a: pointer 0
+a: key ESCAPE
+a: wait 15
+a: look -90 35 12
+a: wait 30
+a: slot 8
+a: wait 25
+a: look -90 5 15
+a: wait 50
+stop
+a: pointer 1
+a: reset

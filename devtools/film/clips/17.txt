@@ -1,0 +1,23 @@
+a: tap 20 15
+a: wait 20
+rec 17-roulette a
+a: wait 15
+a: tap 664 258 14
+a: wait 40
+a: tap 580 357 12
+a: wait 8
+a: tap 624 302 12
+a: wait 10
+a: tap 532 357 10
+a: wait 8
+a: tap 672 154 12
+a: wait 8
+a: tap 512 234 10
+a: wait 8
+a: tap 656 270 10
+a: wait 15
+a: tap 796 408 14
+a: wait 260
+a: tap 796 408 14
+a: wait 240
+stop

@@ -1,0 +1,54 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd setblock 640 66 818 minecraft:air
+a: scmd tp Alice 640 64 816 0 -18
+a: wait 20
+a: slot 2
+a: pointer 0
+a: wait 10
+rec 12-security-camera a
+a: wait 25
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 35
+a: hold back 1
+a: hold left 1
+a: wait 14
+a: hold back 0
+a: hold left 0
+a: look -25 0 12
+a: slot 0
+a: wait 20
+a: move 700 420 1
+a: pointer 1
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: tap 584 260 10
+a: wait 30
+a: tap 480 130 10
+a: wait 50
+a: drag 480 300 620 300 30
+a: wait 15
+a: drag 480 300 300 330 40
+a: wait 15
+a: move 480 300 6
+a: scroll 1
+a: wait 8
+a: scroll 1
+a: wait 8
+a: scroll 1
+a: wait 30
+a: scroll -1
+a: scroll -1
+a: scroll -1
+a: wait 10
+a: drag 480 300 560 280 20
+a: wait 40
+stop
+a: key ESCAPE
+a: wait 5
+a: reset

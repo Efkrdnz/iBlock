@@ -1,0 +1,54 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd kill @e[type=wolf]
+a: scmd kill @e[type=item]
+a: scmd summon minecraft:wolf 643 64 819 {Sitting:1b,Rotation:[180f,0f]}
+a: scmd data modify entity @e[type=wolf,limit=1] Owner set from entity Alice UUID
+a: scmd tp Alice 643 64 816 0 22
+a: slot 5
+a: pointer 0
+a: wait 20
+rec 14-minepro a
+a: wait 25
+a: hold use 1
+a: wait 1
+a: hold use 0
+a: wait 40
+a: slot 0
+a: look -50 5 12
+a: wait 10
+a: move 700 420 1
+a: pointer 1
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: tap 444 342 10
+a: wait 30
+a: tap 480 368 10
+a: wait 70
+a: move 480 300 6
+a: scroll 1
+a: wait 10
+a: scroll 1
+a: wait 30
+a: key ESCAPE
+a: wait 25
+mark self
+a: tap 480 172 10
+a: wait 25
+a: pointer 0
+a: key ESCAPE
+a: wait 15
+a: look 60 0 25
+a: hold forward 1
+a: wait 30
+a: look 120 5 30
+a: hold forward 0
+a: wait 15
+a: key F7
+a: wait 50
+stop
+a: pointer 1
+a: reset

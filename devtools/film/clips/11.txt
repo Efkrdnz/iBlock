@@ -1,0 +1,36 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd tp Alice 640 64 816 60 2
+a: pointer 1
+a: move 700 420 1
+a: home
+a: wait 20
+rec 11-browser a
+a: wait 15
+a: tap 447 460 10
+a: wait 50
+a: tap 480 32 10
+a: wait 8
+a: type minecraft wallpaper
+a: wait 8
+a: key ENTER
+a: wait 110
+a: tap 399 153 10
+a: wait 90
+a: move 480 330 8
+a: scroll -1
+a: wait 25
+a: scroll 1
+a: wait 20
+a: tap 410 300 10
+a: wait 70
+a: rtap 480 190 10
+a: wait 20
+a: tap 500 206 8
+a: wait 45
+a: tap 554 73 10
+a: wait 45
+a: tap 385 145 10
+a: wait 60
+stop
