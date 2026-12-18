@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "devclient_film",
+  "version": "1.0.0",
+  "name": "iBlock showcase film",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.film.ShowFilm"]
+  },
+  "depends": {
+    "blockphone": "*"
+  }
+}

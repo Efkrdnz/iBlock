@@ -552,8 +552,9 @@ public final class Film {
 
         static void moveTo(double x, double y, long ms) {
             double[] now = position();
-            fromX = now[0];
-            fromY = now[1];
+            // A jump (no time given) lands at once, so a press in the same tick is at the new place.
+            fromX = ms <= 0 ? x : now[0];
+            fromY = ms <= 0 ? y : now[1];
             toX = x;
             toY = y;
             moveStart = System.currentTimeMillis();

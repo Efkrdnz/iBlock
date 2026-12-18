@@ -1,0 +1,15 @@
+a: reset
+a: dark 0
+a: app blockphone:settings
+a: wait 15
+a: tap 480 331
+a: wait 10
+a: tap 480 397
+a: wait 5
+a: key ESCAPE
+a: wait 10
+a: tap 480 281
+a: wait 10
+a: tap 378 470
+a: wait 5
+a: reset

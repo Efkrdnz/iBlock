@@ -1,0 +1,25 @@
+a: reset
+a: os sky
+a: calm 7
+a: pointer 1
+a: move 700 420 1
+a: home
+a: wait 20
+rec 05-notes a
+a: wait 15
+a: tap 444 96 10
+a: wait 30
+a: tap 590 483 10
+a: wait 30
+a: type Shopping list
+a: key ENTER
+a: wait 5
+a: type - 12 emeralds
+a: key ENTER
+a: type - Iron for the ATM
+a: key ENTER
+a: type - Paper + ink for printer
+a: wait 25
+a: tap 392 73 10
+a: wait 45
+stop

@@ -1,0 +1,48 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd tp Alice 640 64 816 60 2
+a: wait 20
+a: pointer 1
+a: move 700 420 1
+a: home
+a: wait 20
+rec 06-maps a
+a: wait 15
+a: tap 514 96 10
+a: wait 35
+a: drag 520 330 440 260 16
+a: wait 15
+a: move 480 300 8
+a: scroll 1
+a: wait 12
+a: scroll 1
+a: wait 20
+a: scroll -1
+a: wait 10
+a: scroll -1
+a: wait 10
+a: scroll -1
+a: wait 20
+a: tap 605 497 10
+a: wait 25
+a: tap 605 67 10
+a: wait 25
+a: key BACKSPACE
+a: key BACKSPACE
+a: key BACKSPACE
+a: key BACKSPACE
+a: key BACKSPACE
+a: key BACKSPACE
+a: key BACKSPACE
+a: type Village square
+a: wait 10
+a: tap 528 186 8
+a: wait 10
+a: tap 480 258 10
+a: wait 40
+a: tap 581 67 10
+a: wait 30
+a: tap 450 141 10
+a: wait 50
+stop

@@ -1,0 +1,72 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd tp Alice 640 64 816 60 2
+a: pointer 1
+a: move 700 420 1
+a: home
+a: wait 20
+rec 10-chess-pebble a
+a: wait 15
+a: tap 444 178 10
+a: wait 25
+a: tap 396 325 10
+a: wait 30
+a: tap 547 86 10
+a: wait 20
+a: tap 480 195 8
+a: wait 10
+a: tap 480 291 8
+a: wait 15
+a: tap 480 470 10
+a: wait 40
+a: tap 497 316 10
+a: wait 6
+a: tap 497 250 8
+a: wait 50
+a: tap 563 348 10
+a: wait 6
+a: tap 530 283 8
+a: wait 50
+a: tap 530 348 10
+a: wait 6
+a: tap 431 250 8
+a: wait 60
+mark pebble
+a: tap 480 517 8
+a: wait 20
+a: tap 444 178 8
+a: wait 20
+a: tap 480 325 8
+a: wait 40
+a: drag 480 250 400 270 20
+a: wait 10
+a: keydown W
+a: wait 45
+a: keyup W
+a: drag 430 250 520 230 20
+a: wait 10
+a: tap 480 250 6
+a: wait 8
+a: tap 480 250 3
+a: wait 8
+a: tap 480 250 3
+a: wait 10
+a: rtap 480 250 3
+a: wait 10
+a: keydown SPACE
+a: wait 15
+a: keyup SPACE
+a: drag 480 230 440 300 20
+a: wait 40
+stop
+a: reset
+a: app blockphone:chess
+a: wait 15
+a: tap 548 460
+a: wait 10
+a: tap 412 460
+a: wait 10
+a: tap 480 460
+a: wait 10
+a: reset

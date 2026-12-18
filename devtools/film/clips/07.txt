@@ -1,0 +1,38 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd tp Alice 650 64 818 -90 6
+a: scmd time set 18000
+a: wait 40
+a: pointer 1
+a: move 700 420 1
+rec 07-flashlight a
+a: wait 20
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: tap 584 96 10
+a: wait 30
+a: tap 480 275 10
+a: wait 30
+a: pointer 0
+a: key ESCAPE
+a: wait 25
+a: look -60 12 30
+a: wait 10
+a: hold forward 1
+a: look -120 6 50
+a: hold forward 0
+a: wait 10
+a: look -90 20 20
+a: wait 20
+stop
+a: pointer 1
+a: reset
+a: app blockphone:flashlight
+a: wait 15
+a: tap 480 275
+a: wait 10
+a: reset
+a: scmd time set noon

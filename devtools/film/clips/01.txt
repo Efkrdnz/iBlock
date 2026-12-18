@@ -1,0 +1,32 @@
+a: calm 8
+a: reset
+a: os classic
+a: pointer 1
+a: move 700 400 1
+rec 01-sky-os a
+a: wait 20
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: move 480 300 10
+a: scroll -1
+a: wait 20
+a: tap 390 115 10
+a: wait 25
+a: tap 480 153 10
+a: wait 25
+a: tap 480 285 12
+a: wait 45
+a: tap 480 517 10
+a: wait 40
+a: move 480 300 8
+a: scroll -1
+a: wait 30
+a: scroll -1
+a: wait 30
+a: scroll 1
+a: wait 8
+a: scroll 1
+a: wait 30
+stop

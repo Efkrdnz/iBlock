@@ -1,0 +1,51 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd tp Alice 640 64 816 90 2
+a: wait 40
+a: terrain
+a: pointer 1
+a: move 700 420 1
+rec 02-camera a
+a: wait 15
+a: hold use 1
+a: wait 3
+a: hold use 0
+a: wait 30
+a: tap 514 460 10
+a: wait 40
+a: tap 479 385 10
+a: wait 25
+a: tap 480 470 10
+a: wait 30
+a: tap 430 385 10
+a: wait 15
+a: tap 478 75 10
+a: wait 14
+a: tap 478 75 6
+a: wait 14
+a: tap 478 75 6
+a: wait 14
+a: tap 478 75 6
+a: wait 25
+a: tap 480 470 10
+a: wait 30
+a: tap 573 470 10
+a: wait 45
+a: tap 480 470 10
+a: wait 35
+a: tap 387 470 10
+a: wait 40
+a: tap 385 145 10
+a: wait 50
+stop
+a: key ESCAPE
+a: wait 10
+a: reset
+a: app blockphone:camera
+a: wait 20
+a: tap 478 75
+a: tap 478 75
+a: tap 573 470
+a: wait 10
+a: reset

@@ -1,0 +1,46 @@
+a: reset
+a: os sky
+a: dark 0
+a: calm 7
+a: scmd tp Alice 640 64 816 60 2
+a: pointer 1
+a: move 700 420 1
+a: home
+a: wait 20
+rec 08-settings a
+a: wait 15
+a: tap 578 460 10
+a: wait 30
+a: tap 578 235 10
+a: wait 35
+a: tap 480 281 10
+a: wait 30
+a: tap 568 325 10
+a: wait 25
+a: tap 480 517 10
+a: wait 45
+a: tap 578 460 10
+a: wait 25
+a: tap 480 331 10
+a: wait 25
+a: tap 480 303 10
+a: wait 30
+a: tap 480 517 10
+a: wait 50
+stop
+a: reset
+a: dark 0
+a: app blockphone:settings
+a: wait 15
+a: tap 480 331
+a: wait 10
+a: tap 480 255
+a: wait 5
+a: key ESCAPE
+a: wait 10
+a: tap 480 281
+a: wait 10
+a: tap 378 470
+a: wait 5
+a: reset
+

@@ -1,0 +1,89 @@
+a: reset
+a: os sky
+a: calm 7
+a: scmd tp Alice 640 64 816 60 2
+a: pointer 1
+a: move 700 420 1
+a: home
+a: wait 20
+rec 09-games a
+a: wait 15
+a: tap 444 178 10
+a: wait 25
+a: tap 390 250 10
+a: wait 30
+a: key SPACE
+a: wait 5
+a: key UP
+a: wait 9
+a: key LEFT
+a: wait 9
+a: key DOWN
+a: wait 9
+a: key RIGHT
+a: wait 9
+a: key UP
+a: wait 9
+a: key LEFT
+a: wait 9
+a: key DOWN
+a: wait 9
+a: key RIGHT
+a: wait 9
+a: key UP
+a: wait 9
+a: key LEFT
+a: wait 9
+a: key DOWN
+a: wait 9
+a: key RIGHT
+a: wait 9
+a: wait 10
+a: tap 480 517 8
+a: wait 20
+a: tap 444 178 8
+a: wait 20
+a: tap 474 240 8
+a: wait 30
+a: move 480 480 6
+a: key SPACE
+a: wait 8
+a: key SPACE
+a: move 420 480 14
+a: move 520 480 16
+a: move 440 480 14
+a: move 540 480 16
+a: move 400 480 16
+a: move 500 480 14
+a: wait 10
+a: tap 480 517 8
+a: wait 20
+a: tap 444 178 8
+a: wait 20
+a: tap 564 240 8
+a: wait 30
+a: key SPACE
+a: wait 22
+a: key SPACE
+a: wait 22
+a: key SPACE
+a: wait 22
+a: key SPACE
+a: wait 22
+a: key SPACE
+a: wait 30
+a: tap 480 517 8
+a: wait 20
+a: tap 444 178 8
+a: wait 20
+a: tap 564 325 8
+a: wait 30
+a: key SPACE
+a: wait 15
+a: drag 384 495 420 180 14
+a: wait 15
+a: drag 476 495 520 180 14
+a: wait 15
+a: drag 566 495 470 260 14
+a: wait 40
+stop
