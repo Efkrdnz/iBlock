@@ -1,0 +1,62 @@
+a: tap 20 15
+b: tap 20 15
+a: wait 20
+a: reset
+b: reset
+a: app blockcasino:casino
+b: app blockcasino:casino
+a: wait 30
+rec 24-poker ab
+a: wait 15
+a: tap 480 410 14
+a: wait 30
+a: tap 216 220 14
+a: wait 40
+a: tap 338 484 12
+a: wait 10
+a: tap 808 484 12
+a: wait 25
+b: tap 480 410 14
+b: wait 30
+b: tap 828 188 14
+b: wait 40
+b: tap 338 484 12
+b: wait 10
+b: tap 808 484 12
+b: wait 110
+a: tap 230 484 10
+a: wait 28
+b: tap 230 484 10
+b: wait 28
+a: tap 230 484 10
+a: wait 28
+b: tap 230 484 10
+b: wait 28
+b: tap 230 484 10
+b: wait 28
+a: tap 666 484 10
+a: wait 28
+a: tap 424 484 10
+a: wait 28
+b: tap 230 484 10
+b: wait 28
+a: tap 230 484 10
+a: wait 28
+b: tap 230 484 10
+b: wait 28
+a: tap 230 484 10
+a: wait 28
+b: tap 230 484 10
+b: wait 28
+a: tap 230 484 10
+a: wait 28
+b: tap 230 484 10
+b: wait 28
+a: tap 230 484 10
+a: wait 28
+b: tap 230 484 10
+b: wait 28
+a: tap 230 484 10
+a: wait 28
+a: wait 200
+stop

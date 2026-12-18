@@ -1,0 +1,45 @@
+a: tap 20 15
+a: wait 20
+a: reset
+b: reset
+a: app blockcasino:casino
+b: app blockcasino:casino
+a: wait 30
+rec 25-blackjack-table ab
+a: wait 15
+a: tap 480 410 14
+a: wait 30
+a: tap 148 322 14
+a: wait 40
+b: tap 480 410 14
+b: wait 30
+b: tap 828 188 14
+b: wait 40
+a: tap 688 484 10
+a: wait 8
+a: tap 228 484 10
+a: wait 10
+a: tap 824 484 12
+a: wait 15
+b: tap 688 484 10
+b: wait 8
+b: tap 180 484 10
+b: wait 6
+b: tap 180 484 6
+b: wait 10
+b: tap 824 484 12
+b: wait 120
+a: tap 264 484 10
+a: wait 45
+a: tap 408 484 10
+a: wait 45
+b: tap 264 484 10
+b: wait 45
+b: tap 408 484 10
+b: wait 45
+a: tap 408 484 10
+a: wait 45
+b: tap 408 484 10
+b: wait 45
+a: wait 160
+stop

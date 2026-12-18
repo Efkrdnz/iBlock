@@ -1,0 +1,32 @@
+a: tap 20 15
+a: wait 20
+a: reset
+b: reset
+a: app blockcasino:casino
+b: app blockcasino:casino
+a: wait 30
+rec 26-roulette-table ab
+a: wait 15
+a: tap 480 410 14
+a: wait 30
+a: tap 282 322 14
+a: wait 40
+b: tap 480 410 14
+b: wait 30
+b: tap 828 188 14
+b: wait 40
+a: tap 580 357 10
+a: wait 8
+a: tap 624 302 10
+a: wait 8
+a: tap 672 194 10
+a: wait 15
+b: tap 628 357 10
+b: wait 8
+b: tap 688 302 10
+b: wait 8
+b: tap 784 270 10
+b: wait 30
+a: tap 796 408 12
+a: wait 300
+stop
