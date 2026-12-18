@@ -10,7 +10,7 @@ rec 31-satellite-strike a
 a: wait 15
 a: app spytech:ghostnet
 a: wait 40
-a: tap 480 373 14
+a: tap 480 460 14
 a: wait 80
 a: tap 440 330 16
 a: wait 30

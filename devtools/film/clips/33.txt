@@ -1,0 +1,21 @@
+a: reset
+a: pointer 1
+a: home
+a: wait 15
+rec 33-app-store a
+a: wait 15
+a: tap 584 178 14
+a: wait 40
+a: scroll -2
+a: wait 25
+a: scroll 2
+a: wait 20
+a: tap 571 363 12
+a: wait 40
+a: home
+a: wait 50
+a: app blockphone:store
+a: wait 30
+a: scroll -30
+a: wait 50
+stop

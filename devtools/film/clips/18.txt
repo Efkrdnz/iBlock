@@ -12,7 +12,9 @@ rec 18-messages ab
 a: wait 15
 a: tap 381 460 14
 a: wait 30
-a: tap 480 130 12
+a: tap 592 77 12
+a: wait 30
+a: tap 480 121 12
 a: wait 30
 a: tap 480 486 10
 a: wait 5

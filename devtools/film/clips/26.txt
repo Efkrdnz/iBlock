@@ -1,3 +1,5 @@
+b: tap 20 15
+b: wait 20
 a: tap 20 15
 a: wait 20
 a: reset

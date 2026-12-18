@@ -25,6 +25,8 @@ a: tap 480 331 10
 a: wait 25
 a: tap 480 303 10
 a: wait 30
+a: tap 480 207 10
+a: wait 30
 a: tap 480 517 10
 a: wait 50
 stop
@@ -34,7 +36,7 @@ a: app blockphone:settings
 a: wait 15
 a: tap 480 331
 a: wait 10
-a: tap 480 255
+a: tap 480 207
 a: wait 5
 a: key ESCAPE
 a: wait 10

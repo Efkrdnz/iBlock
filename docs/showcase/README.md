@@ -70,6 +70,12 @@ Searching Google Images for "minecraft wallpaper", saving a picture and finding 
 
 ![Web browser](11-browser.gif)
 
+### App Store
+
+Taking an app off the home screen and seeing what the installed mods add.
+
+![App Store](33-app-store.gif)
+
 ## BlockTech devices
 
 ### Security camera
@@ -190,9 +196,21 @@ Planting a bug, seeing through the victim's eyes, ringing and tracking them; the
 
 ### Firewall defense
 
-With a Firewall Chip the victim fights back in the packet filter mini-game and throws the hacker out.
+With a Firewall Chip the victim fights back in the firewall mini-game and throws the hacker out.
 
 ![Firewall defense](30-firewall-defense.gif)
+
+### Satellite strike
+
+With a Satellite Uplink, GhostNet opens a map: pick a target, set the blast size and fire.
+
+![Satellite strike](31-satellite-strike.gif)
+
+### Hacking doors and a MinePro
+
+Opening, closing and locking someone's door from a distance, then tapping the live feed of a MinePro on their pet.
+
+![Hacking doors and a MinePro](32-hack-door-minepro.gif)
 
 ## How these were made
 
