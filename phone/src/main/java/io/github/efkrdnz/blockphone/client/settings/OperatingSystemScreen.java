@@ -20,7 +20,7 @@ public final class OperatingSystemScreen extends SettingsPage {
     protected int renderScrolled(DrawContext ctx, int left, int top, int width, int mouseX, int mouseY) {
         int y = top + 7;
         for (int i = 0; i < 2; i++) {
-            boolean sky = i == 1;
+            boolean sky = i == 0;
             boolean active = sky == frame.modern();
             int x = left + 5;
             int w = width - 10;

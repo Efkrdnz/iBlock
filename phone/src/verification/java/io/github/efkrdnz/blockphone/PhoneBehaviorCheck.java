@@ -26,6 +26,17 @@ public final class PhoneBehaviorCheck {
     }
 
     public static void main(String[] args) {
+        var gson = new com.google.gson.Gson();
+        var fresh = new io.github.efkrdnz.blockphone.client.settings.PhoneSettings.Data();
+        check(fresh.operatingSystem.equals("blockphone:sky"), "new profile starts in Sky OS");
+        var old = gson.fromJson("{\"doNotDisturb\":true}",
+                io.github.efkrdnz.blockphone.client.settings.PhoneSettings.Data.class);
+        check(old.operatingSystem.equals("blockphone:sky") && old.doNotDisturb, "missing OS defaults to Sky");
+        var legacy = gson.fromJson("{\"operatingSystem\":\"blockphone:iblock\"}",
+                io.github.efkrdnz.blockphone.client.settings.PhoneSettings.Data.class);
+        check(legacy.operatingSystem.equals("blockphone:iblock"), "saved Legacy choice is preserved");
+        var sky = gson.fromJson(gson.toJson(fresh), io.github.efkrdnz.blockphone.client.settings.PhoneSettings.Data.class);
+        check(sky.operatingSystem.equals("blockphone:sky"), "saved Sky choice is preserved");
         Identifier os = Identifier.of("test", "os"), model = Identifier.of("test", "model");
         Identifier other = Identifier.of("other", "os");
         var byOs = PhoneTarget.forOs(os);

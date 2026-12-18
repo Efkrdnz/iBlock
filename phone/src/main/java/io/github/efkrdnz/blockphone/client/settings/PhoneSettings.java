@@ -34,8 +34,8 @@ public final class PhoneSettings {
 
     /** What is saved. Fields are read by Gson, so keep their names stable. */
     public static final class Data {
-        /** Older settings files lack this field. Unknown presets use the classic appearance. */
-        public String operatingSystem = "blockphone:iblock";
+        /** Missing values start in Sky OS. Keep saved preset IDs stable across display-name changes. */
+        public String operatingSystem = "blockphone:sky";
         public IconSize skyIconSize = IconSize.NORMAL;
         /** Kept across OS switches. Existing profiles start with Sky's light palette. */
         public boolean skyDarkMode;

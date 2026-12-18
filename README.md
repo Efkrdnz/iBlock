@@ -80,6 +80,7 @@ Making videos uses **FFmpeg**. The first time you pick video mode, BlockPhone lo
   - **Prism Pop** scores points for placing pieces and clearing rows and columns. Drag a piece onto the board or tap the piece and its destination. Clear lines on consecutive turns for a combo. The round ends when no remaining piece fits.
   - For the arcade games, Space or a click starts and P pauses. Arrows or WASD steer in Snake and Brick Breaker. The mouse also moves the paddle.
 - **Notifications**: Settings > Notifications turns pop-ups off per app, or all at once with Do Not Disturb.
+- **Operating System**: New profiles start in Sky OS. In Settings > Operating System, choose Legacy OS for the original layout. Existing choices are kept.
 - **Ringtone**: Settings > Ringtone picks how the phone rings for calls: Classic, Chime, Marimba, Retro, Pling, Harp (note block tunes) or Silent. Tap one to hear it. Do Not Disturb silences it too.
 
 ## Blockgram and Messages
