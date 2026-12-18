@@ -1,0 +1,48 @@
+a: reset
+b: reset
+a: app blocksocial:blockweb
+b: home
+a: wait 30
+rec 23-blockweb ab
+a: wait 15
+a: tap 480 187 14
+a: wait 30
+a: tap 450 123 10
+a: type alice
+a: wait 6
+a: tap 480 179 10
+a: type Alice's Travel Blog
+a: wait 6
+a: tap 514 235 10
+a: wait 10
+a: tap 480 301 12
+a: wait 45
+a: tap 543 67 12
+a: wait 30
+a: key ENTER
+a: key ENTER
+a: type ## Day 1
+a: key ENTER
+a: type - Found a village by the river
+a: key ENTER
+a: type - Adopted a dog
+a: key ENTER
+a: wait 10
+a: tap 388 491 12
+a: wait 30
+a: tap 575 240 12
+a: wait 40
+a: tap 572 491 12
+a: wait 60
+a: scroll -3
+a: wait 30
+b: app blocksocial:blockweb
+b: wait 35
+b: tap 460 99 10
+b: type alice
+b: wait 8
+b: tap 598 99 12
+b: wait 50
+b: scroll -3
+b: wait 50
+stop

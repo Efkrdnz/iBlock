@@ -1,0 +1,53 @@
+a: reset
+b: reset
+a: calm 4
+b: calm 4
+a: scmd tp Alice 640 64 816 -90 2
+a: scmd tp Bob 644 64 816 90 2
+a: wait 60
+a: home
+b: home
+a: wait 10
+rec 18-messages ab
+a: wait 15
+a: tap 381 460 14
+a: wait 30
+a: tap 480 130 12
+a: wait 30
+a: tap 480 486 10
+a: wait 5
+a: type Hey Bob, want to see my new wallpaper?
+a: wait 8
+a: key ENTER
+a: wait 40
+b: tap 381 460 14
+b: wait 30
+b: tap 480 130 12
+b: wait 30
+b: tap 480 486 10
+b: wait 5
+b: type Sure, send it over!
+b: wait 8
+b: key ENTER
+b: wait 40
+a: tap 366 486 12
+a: wait 25
+a: tap 480 171 12
+a: wait 30
+a: tap 385 145 12
+a: wait 60
+b: tap 480 380 14
+b: wait 40
+b: tap 480 490 12
+b: wait 40
+b: home
+b: wait 15
+b: tap 374 96 14
+b: wait 40
+b: tap 385 145 12
+b: wait 50
+a: tap 366 486 12
+a: wait 25
+a: tap 480 267 12
+a: wait 60
+stop

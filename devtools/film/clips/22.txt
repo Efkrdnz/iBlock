@@ -1,0 +1,24 @@
+a: reset
+b: reset
+a: home
+b: home
+a: wait 10
+rec 22-bank-transfer ab
+a: wait 15
+a: tap 444 260 14
+a: wait 35
+a: tap 480 205 12
+a: wait 30
+a: tap 480 99 12
+a: wait 30
+a: tap 480 179 10
+a: type 500
+a: wait 8
+a: tap 480 234 10
+a: type Poker night
+a: wait 12
+a: tap 480 275 12
+a: wait 60
+b: app blockbank:bank
+b: wait 80
+stop

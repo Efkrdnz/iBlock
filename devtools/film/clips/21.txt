@@ -1,0 +1,42 @@
+a: reset
+b: reset
+a: home
+b: home
+a: wait 10
+rec 21-blockgram ab
+a: wait 15
+a: tap 514 342 14
+a: wait 35
+a: tap 602 67 12
+a: wait 30
+a: tap 575 145 12
+a: wait 30
+a: tap 480 213 10
+a: type Hanging out with Bob
+a: wait 15
+a: tap 480 490 12
+a: wait 50
+b: app blocksocial:blockgram
+b: wait 45
+b: tap 354 487 12
+b: wait 25
+b: tap 398 487 12
+b: wait 30
+b: tap 440 492 8
+b: type Great shot!
+b: wait 8
+b: tap 598 492 10
+b: wait 40
+b: key ESCAPE
+b: wait 25
+b: tap 388 121 12
+b: wait 35
+b: tap 412 214 12
+b: wait 45
+a: tap 398 487 12
+a: wait 50
+a: key ESCAPE
+a: wait 15
+a: tap 572 67 12
+a: wait 60
+stop

@@ -1,0 +1,42 @@
+a: reset
+b: reset
+a: calm 3
+b: calm 3
+a: wait 60
+b: app blocksocial:contacts
+b: wait 20
+a: home
+a: wait 5
+a: close
+a: wait 20
+rec 20-video-call ab
+b: wait 20
+b: tap 480 141 14
+b: wait 30
+b: tap 480 287 14
+b: wait 70
+a: hold use 1
+a: wait 1
+a: hold use 0
+a: wait 30
+a: tap 554 420 14
+a: wait 80
+a&: hold left 1
+b: wait 12
+a: hold left 0
+a: wait 15
+a&: hold right 1
+b: wait 12
+a: hold right 0
+a: wait 30
+b: tap 536 476 12
+b: wait 70
+b: tap 536 476 12
+b: wait 50
+a: tap 480 476 12
+a: wait 50
+a: tap 480 476 12
+a: wait 50
+a: tap 592 476 14
+a: wait 50
+stop

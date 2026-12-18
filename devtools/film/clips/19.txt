@@ -1,0 +1,35 @@
+a: reset
+b: reset
+a: app blocksocial:messages
+a: wait 20
+a: tap 480 130
+a: wait 20
+b: home
+b: wait 5
+b: close
+a: wait 20
+rec 19-voice-call ab
+a: wait 20
+a: tap 560 77 14
+a: wait 70
+b: hold use 1
+b: wait 1
+b: hold use 0
+b: wait 30
+b: tap 554 420 14
+b: wait 70
+a: tap 427 234 12
+a: wait 30
+a: tap 427 234 8
+a: wait 20
+b: tap 532 234 12
+b: wait 40
+a: tap 532 326 12
+a: wait 50
+a: home
+a: wait 40
+a: tap 480 40 12
+a: wait 40
+b: tap 480 452 14
+b: wait 50
+stop

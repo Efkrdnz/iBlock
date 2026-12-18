@@ -135,7 +135,25 @@ public final class ShowFilm implements ClientModInitializer {
         }
     }
 
+    /** The headless film machine has no sound card; a real one does, so hide that warning. */
+    private static void quietCallWarnings() {
+        try {
+            Object audio = Class.forName("io.github.efkrdnz.blocksocial.client.call.Calls")
+                    .getMethod("audio").invoke(null);
+            if (audio != null) {
+                for (String name : new String[] {"noMic", "noSpeaker"}) {
+                    java.lang.reflect.Field field = audio.getClass().getDeclaredField(name);
+                    field.setAccessible(true);
+                    field.setBoolean(audio, false);
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // no social mod, or no call
+        }
+    }
+
     private static void tick(MinecraftClient client) {
+        quietCallWarnings();
         if (busy || client.player == null) {
             return;
         }
