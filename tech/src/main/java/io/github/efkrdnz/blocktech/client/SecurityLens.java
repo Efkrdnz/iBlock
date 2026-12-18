@@ -26,7 +26,7 @@ public final class SecurityLens extends Camera {
     private boolean failed;
 
     public static void beforeWorld(RenderTickCounter ticks) {
-        if (rendering != null || CameraFeed.active() || RemoteLens.isRendering() || PhoneLens.isRenderingSelfie()) return;
+        if (rendering != null || CameraFeed.active() || RemoteLens.isRendering() || PhoneLens.isRenderingLens()) return;
         PhoneCameraScreen screen = PhoneCameraScreen.current();
         if (screen != null) screen.capture(ticks);
     }

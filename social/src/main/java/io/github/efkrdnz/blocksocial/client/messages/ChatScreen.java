@@ -584,8 +584,14 @@ public class ChatScreen extends SocialScreen {
         if (sending || recorder != null) {
             return;
         }
-        client.setScreen(GalleryScreen.picker(this, Text.translatable("messages.blocksocial.photo.pick"),
-                photo -> openWithAttachment(() -> sendPhoto(photo))));
+        client.setScreen(GalleryScreen.mediaPicker(this, Text.translatable("blockgram.blocksocial.pick"),
+                true, SocialClient.videoMessages(), GalleryScreen.Tab.PHOTOS, file -> {
+                    if (file.getFileName().toString().endsWith(".mp4")) {
+                        client.setScreen(new ShareMediaScreen(this, this, file, true));
+                    } else {
+                        openWithAttachment(() -> sendPhoto(file));
+                    }
+                }, () -> {}));
     }
 
     void sendPhoto(java.nio.file.Path photo) {

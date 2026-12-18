@@ -1,11 +1,10 @@
 package io.github.efkrdnz.blocksocial.net;
 
-import io.github.efkrdnz.blocksocial.server.ImageStore;
 import java.nio.ByteBuffer;
 
 /** Framing checks for short MP4 attachments. No media decoder runs on the game server. */
 public final class MessageVideo {
-    public static final int MAX_BYTES = ImageStore.MAX_BYTES;
+    public static final int MAX_BYTES = 8_000_000;
     public static final String PREFIX = "video:";
     private static final int FTYP = 0x66747970;
     private static final int MOOV = 0x6d6f6f76;

@@ -1,0 +1,9 @@
+// Used by build-all.bat: puts every project's build folder under IBLOCK_BUILD_DIR.
+// OneDrive marks the folders it syncs read-only and Gradle then can't delete its own old
+// output, so builds inside a OneDrive folder fail from the second run on.
+def buildRoot = System.getenv('IBLOCK_BUILD_DIR')
+if (buildRoot) {
+    gradle.beforeProject { project ->
+        project.layout.buildDirectory.set(new File(buildRoot, project == project.rootProject ? 'root' : project.name))
+    }
+}

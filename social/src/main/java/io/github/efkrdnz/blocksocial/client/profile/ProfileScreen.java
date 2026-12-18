@@ -5,6 +5,7 @@ import io.github.efkrdnz.blockphone.client.screen.ModernUi;
 import io.github.efkrdnz.blocksocial.client.ui.SocialStyle;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import io.github.efkrdnz.blocksocial.client.ui.SocialIcons;
 import io.github.efkrdnz.blockphone.client.photo.PhotoDrawing;
 import io.github.efkrdnz.blockphone.client.photo.PhotoTexture;
 import io.github.efkrdnz.blockphone.client.screen.PhoneText;
@@ -167,6 +168,10 @@ public class ProfileScreen extends SocialScreen {
                 PhotoTexture photo = SocialImages.get(post.get("image").getAsString());
                 if (photo != null) {
                     PhotoDrawing.drawCovered(ctx, photo, cx, cy, cell, cell);
+                }
+                if (post.has("video")) {
+                    ctx.fill(cx + 2, cy + 2, cx + 14, cy + 13, 0xBB111111);
+                    SocialIcons.draw(ctx, SocialIcons.VIDEO, cx + 4, cy + 4, 0xFFFFFFFF, 0);
                 }
                 if (mouseX >= cx && mouseX < cx + cell && mouseY >= cy && mouseY < cy + cell) {
                     ctx.fill(cx, cy, cx + cell, cy + cell, 0x30FFFFFF);

@@ -39,6 +39,12 @@ public final class MaidVoice {
     /** Milliseconds of sound taken from the microphone this call. */
     private static long clock;
     private static boolean listeningNow;
+    private static float inputLevel;
+
+    /** An in-call meter only. No separate capture or transcription request. */
+    public static float inputLevel() {
+        return listeningNow ? inputLevel : -1;
+    }
     private static boolean noMicrophone;
     private static boolean transcribing;
     /** Her reply being turned into speech: its text, until it starts playing. */
@@ -116,6 +122,8 @@ public final class MaidVoice {
         return Math.min(1F, peak / 16000F);
     }
 
+    private static String callInput = "";
+
     /** The call with {@code callPeer} was answered. */
     static void start(String callPeer, long since) {
         stop();
@@ -124,8 +132,9 @@ public final class MaidVoice {
         handledReplyAt = since;
         noMicrophone = false;
         clock = 0;
+        callInput = AiSettings.get().microphone;
         if (available()) {
-            mic = new MaidMic();
+            mic = new MaidMic(callInput);
         }
     }
 
@@ -157,6 +166,10 @@ public final class MaidVoice {
         }
         SpeechClient speech = SpeechClient.of(AiSettings.get());
         if (speech == null) {
+            if (mic != null) {
+                mic.close();
+                mic = null;
+            }
             closeMicrophone();
             return;
         }
@@ -165,9 +178,18 @@ public final class MaidVoice {
             playing = null;
         }
         if (mic == null) {
-            mic = new MaidMic(); // Voice was turned on during the call.
+            mic = new MaidMic(callInput); // Voice was turned on during the call.
         }
         if (mic.failed()) {
+            closeMicrophone();
+            if (mic.opened() && !callInput.isEmpty()) {
+                // A selected line failed mid-call. Never combine samples from different inputs.
+                mic.close();
+                callInput = "";
+                mic = new MaidMic(callInput);
+                problem = Text.translatable("maidlink.voice.input_fallback");
+                return;
+            }
             if (!noMicrophone) {
                 noMicrophone = true;
                 problem = Text.translatable("maidlink.voice.no_mic");
@@ -183,13 +205,16 @@ public final class MaidVoice {
             return;
         }
         listeningNow = true;
+        inputLevel = 0;
         for (short[] frame = mic.next(); frame != null; frame = mic.next()) {
             if (heard.isEmpty()) {
                 heardFrom = clock;
             }
             heard.add(frame);
             clock += 20;
-            SpeechGate.Event event = gate.feed(MaidMic.loudness(frame), clock);
+            float level = MaidMic.loudness(frame);
+            inputLevel = Math.max(inputLevel, level);
+            SpeechGate.Event event = gate.feed(level, clock);
             switch (event) {
                 case STARTED -> problem = null;
                 case ENDED -> {
@@ -290,7 +315,9 @@ public final class MaidVoice {
     private static void failed(String key, Throwable error) {
         AiException e = AiException.of(error);
         MaidLink.LOGGER.warn("MaidLink speech request failed: {}", e.getMessage());
-        problem = Text.translatable(key, Text.translatable("maidlink.error.ai." + e.code));
+        String code = key.equals("maidlink.voice.ears_failed") && e.code.equals("bad_model")
+                ? "listen_model" : e.code;
+        problem = Text.translatable(key, Text.translatable("maidlink.error.ai." + code));
         quietUntil = System.currentTimeMillis() + RETRY_MS;
     }
 }

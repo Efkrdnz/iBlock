@@ -22,6 +22,8 @@ public class BlockPhoneClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BuiltinApps.register();
+        io.github.efkrdnz.blockphone.client.games.ChessGame.register();
+        io.github.efkrdnz.blockphone.client.games.ChessInvite.register();
         io.github.efkrdnz.blockphone.client.gallery.NearbyClient.init();
         // Right-click with the phone opens it full screen.
         PhoneItem.clientOpener = BlockPhoneClient::openPhone;

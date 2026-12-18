@@ -34,6 +34,8 @@ public final class AiSettings {
     public String speech = "auto";
     /** Her voice; empty gives each maid one of her own. */
     public String voice = "";
+    /** Local input for maid calls. Empty uses the system default. */
+    public String microphone = "";
     private final Map<AiProvider, String> listenModels = new EnumMap<>(AiProvider.class);
     private final Map<AiProvider, String> speakModels = new EnumMap<>(AiProvider.class);
 
@@ -136,6 +138,9 @@ public final class AiSettings {
             if (json.has("speech")) {
                 settings.speech = json.get("speech").getAsString();
             }
+            if (json.has("microphone") && json.get("microphone").isJsonPrimitive()) {
+                settings.microphone = json.get("microphone").getAsString();
+            }
             if (json.has("voice")) {
                 settings.voice = json.get("voice").getAsString().strip();
             }
@@ -175,6 +180,7 @@ public final class AiSettings {
         json.addProperty("bubbles", bubbles);
         json.addProperty("speech", speech);
         json.addProperty("voice", voice);
+        json.addProperty("microphone", microphone);
         for (AiProvider p : AiProvider.values()) {
             JsonObject o = new JsonObject();
             o.addProperty("key", key(p));

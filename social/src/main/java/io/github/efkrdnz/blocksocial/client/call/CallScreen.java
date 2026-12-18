@@ -50,8 +50,7 @@ public class CallScreen extends PhoneScreen {
     @Override
     protected void init() {
         super.init();
-        PhoneCalls.Callee callee = Calls.callee();
-        if (callee != null && callee.typing(Calls.peer())) {
+        if (Calls.typed()) {
             String draft = input == null ? "" : input.getText();
             input = SocialStyle.field(textRenderer, frame.screenLeft() + 3, frame.screenBottom() - 45,
                     frame.screenWidth() - 6, 12, Text.translatable("call.blocksocial.say"));
@@ -67,6 +66,9 @@ public class CallScreen extends PhoneScreen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        if (input == null && Calls.withBot()) {
+            clearAndInit(); // Only known once the server has placed the call.
+        }
         if (input != null) {
             input.visible = Calls.state() == Calls.State.ACTIVE;
         }
@@ -107,14 +109,13 @@ public class CallScreen extends PhoneScreen {
      * longer one shows a page at a time, as subtitles do); and dots while they think.
      */
     void drawSubtitles(DrawContext ctx, int bottom, int maxLines) {
-        PhoneCalls.Callee callee = Calls.callee();
-        if (callee == null || Calls.state() != Calls.State.ACTIVE) {
+        if (Calls.state() != Calls.State.ACTIVE) {
             return;
         }
         int left = frame.screenLeft();
         int right = frame.screenRight();
         int cx = left + frame.screenWidth() / 2;
-        if (callee.thinking(Calls.peer())) {
+        if (Calls.thinking()) {
             int y = bottom - 7;
             if (PhoneAppearance.modern()) {
                 ModernUi.round(ctx, cx - 13, y - 6, 26, 12, 6, ModernUi.ACTION);
@@ -128,7 +129,7 @@ public class CallScreen extends PhoneScreen {
             }
             return;
         }
-        String said = callee.subtitle(Calls.peer());
+        String said = Calls.subtitle();
         if (said == null || said.isBlank()) {
             return;
         }
@@ -503,14 +504,13 @@ public class CallScreen extends PhoneScreen {
 
     /** Sends what was typed to the other end. */
     private void say() {
-        PhoneCalls.Callee callee = Calls.callee();
-        if (input == null || callee == null || Calls.state() != Calls.State.ACTIVE || callee.thinking(Calls.peer())) {
+        if (input == null || Calls.state() != Calls.State.ACTIVE || Calls.thinking()) {
             return;
         }
         String text = input.getText().strip();
         if (!text.isEmpty()) {
             input.setText("");
-            callee.say(Calls.peer(), text);
+            Calls.say(text);
         }
     }
 

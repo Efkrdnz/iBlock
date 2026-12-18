@@ -1,0 +1,57 @@
+dependencies {
+    // The phone (its item, cameras and photo tools) and BlockSocial, whose calls, messages and
+    // Blockgram the NPCs use (server.SocialBots).
+    implementation project(path: ':phone', configuration: 'namedElements')
+    implementation project(path: ':social', configuration: 'namedElements')
+}
+
+// In-game tests: a real (headless) server runs them. ./gradlew :npc:runGametest
+// A scripted tour for screenshots: an NPC calls, texts, comments and takes your photo. Saves
+// them in npc/build/demo/screenshots. Needs a display. ./gradlew :npc:runDemo
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+    demo {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        blockphone {
+            sourceSet project(':phone').sourceSets.main
+        }
+        blocksocial {
+            sourceSet project(':social').sourceSets.main
+        }
+        blocknpc {
+            sourceSet sourceSets.main
+        }
+        'blocknpc-gametest' {
+            sourceSet sourceSets.gametest
+        }
+        'blocknpc-demo' {
+            sourceSet sourceSets.demo
+        }
+    }
+    runs {
+        gametest {
+            server()
+            name 'NPC Game Test'
+            source sourceSets.gametest
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/gametest/report.xml"
+            runDir 'build/gametest'
+        }
+        demo {
+            client()
+            name 'NPC Demo'
+            source sourceSets.demo
+            programArgs '--width', '1280', '--height', '720'
+            runDir 'build/demo'
+        }
+    }
+}

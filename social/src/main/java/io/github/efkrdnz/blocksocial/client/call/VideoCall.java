@@ -1,6 +1,7 @@
 package io.github.efkrdnz.blocksocial.client.call;
 
 import io.github.efkrdnz.blockphone.client.api.PhoneLens;
+import io.github.efkrdnz.blockphone.client.api.RemoteLens;
 import io.github.efkrdnz.blocksocial.BlockSocial;
 import io.github.efkrdnz.blocksocial.net.SocialPayloads;
 import java.awt.image.BufferedImage;
@@ -20,6 +21,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
@@ -118,7 +120,7 @@ public final class VideoCall {
 
     /** Whether the call shows video at all: yours or theirs. */
     public static boolean showsVideo() {
-        return Calls.busy() && (camera || remoteOn());
+        return Calls.busy() && (camera || remoteOn() || Calls.botOnVideo() != null);
     }
 
     private static void tick() {
@@ -126,11 +128,15 @@ public final class VideoCall {
             // Your own picture shows as soon as the call starts; it is sent once it is answered.
             PhoneLens.request(PhoneLens.PRIORITY_CALL, selfie, 1.0F, false);
         }
+        Entity bot = Calls.botOnVideo();
+        if (bot != null) {
+            RemoteLens.request(bot, 0);
+        }
     }
 
     /** Render thread, each frame the camera has a new picture: sends one every {@code FRAME_MS}. */
     private static void onFrame() {
-        if (Calls.state() != Calls.State.ACTIVE || !camera || encoding || virtual) {
+        if (Calls.state() != Calls.State.ACTIVE || !camera || encoding || virtual || Calls.withBot()) {
             return;
         }
         long now = Util.getMeasuringTimeMs();
@@ -242,6 +248,10 @@ public final class VideoCall {
         if (virtual) {
             return Calls.state() == Calls.State.ACTIVE && Calls.callee() != null
                     && Calls.callee().drawVideo(Calls.peer(), ctx, x, y, w, h);
+        }
+        Entity bot = Calls.botOnVideo();
+        if (bot != null) {
+            return RemoteLens.draw(ctx, bot, x, y, w, h);
         }
         if (!remoteOn() || remote == null || remote.getImage() == null) {
             return false;

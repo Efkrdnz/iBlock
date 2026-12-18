@@ -34,6 +34,7 @@ public final class SocialClient {
     /** Whether this server allows calls. */
     private static boolean calls = true;
     private static boolean videoMessages;
+    private static boolean videoPosts;
 
     private record Pending(CompletableFuture<JsonObject> future, long sentAt) {
     }
@@ -55,6 +56,7 @@ public final class SocialClient {
                     selfId = hello.get("self").getAsString();
                     voice = hello.has("voice") && hello.get("voice").getAsBoolean();
                     calls = hello.has("calls") && hello.get("calls").getAsBoolean();
+                    videoPosts = hello.has("videoPosts") && hello.get("videoPosts").getAsBoolean();
                     videoMessages = hello.has("videoMessages") && hello.get("videoMessages").getAsBoolean();
                     updateUnread(hello);
                 });
@@ -124,6 +126,10 @@ public final class SocialClient {
 
     public static boolean callsAllowed() {
         return calls;
+    }
+
+    public static boolean videoPosts() {
+        return videoPosts;
     }
 
     public static boolean videoMessages() {
@@ -198,6 +204,7 @@ public final class SocialClient {
         voice = true;
         calls = true;
         videoMessages = false;
+        videoPosts = false;
         io.github.efkrdnz.blocksocial.client.voice.VoicePlayer.stop();
     }
 }

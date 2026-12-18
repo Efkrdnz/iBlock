@@ -39,10 +39,13 @@ public final class CallAudio {
     private int sent;
     private int received;
 
-    public CallAudio() {
-        Thread mic = new Thread(this::microphone, "BlockSocial call microphone");
-        mic.setDaemon(true);
-        mic.start();
+    /** @param listen whether to open the microphone: not when nobody is there to hear it */
+    public CallAudio(boolean listen) {
+        if (listen) {
+            Thread mic = new Thread(this::microphone, "BlockSocial call microphone");
+            mic.setDaemon(true);
+            mic.start();
+        }
         Thread speaker = new Thread(this::speaker, "BlockSocial call speaker");
         speaker.setDaemon(true);
         speaker.start();

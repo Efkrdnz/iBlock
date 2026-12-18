@@ -84,6 +84,13 @@ public final class Calls {
     /** The other end, when it is not a player (see {@link PhoneCalls}); null for a player. */
     @Nullable
     private static PhoneCalls.Callee callee;
+    private static final long SAID_SHOWN_MS = 9000;
+    /** The other end is someone the server plays (an NPC, see SocialBots): they read what you type. */
+    private static boolean bot;
+    /** The entity whose selfie is their picture on a video call; -1 for none. */
+    private static int botEntity = -1;
+    private static String said = "";
+    private static long saidAt;
 
     private Calls() {
     }
@@ -135,6 +142,55 @@ public final class Calls {
     @Nullable
     public static PhoneCalls.Callee callee() {
         return callee;
+    }
+
+    /** Whether the other end is an NPC on the server: not a player, and not a {@link PhoneCalls.Callee}. */
+    public static boolean withBot() {
+        return bot;
+    }
+
+    /** The NPC holding the phone at the other end of a video call, if it is close enough to be seen. */
+    @Nullable
+    static net.minecraft.entity.Entity botOnVideo() {
+        var world = MinecraftClient.getInstance().world;
+        return bot && state == State.ACTIVE && VideoCall.isVideoCall() && botEntity >= 0 && world != null
+                ? world.getEntityById(botEntity) : null;
+    }
+
+    /** Whether you type to the other end rather than talk. */
+    static boolean typed() {
+        return bot || (callee != null && callee.typing(peer));
+    }
+
+    /** True while they are working out an answer. */
+    static boolean thinking() {
+        return callee != null && callee.thinking(peer);
+    }
+
+    /** What they last said, when it is shown as text; null for none. */
+    @Nullable
+    static String subtitle() {
+        if (bot) {
+            return Util.getMeasuringTimeMs() - saidAt < SAID_SHOWN_MS ? said : null;
+        }
+        return callee != null ? callee.subtitle(peer) : null;
+    }
+
+    /** Sends what you typed to the other end. */
+    static void say(String text) {
+        if (callee != null) {
+            callee.say(peer, text);
+        } else if (bot) {
+            JsonObject args = new JsonObject();
+            args.addProperty("id", id);
+            args.addProperty("text", text);
+            SocialClient.request("call_say", args);
+        }
+    }
+
+    private static void setBot(JsonObject json) {
+        bot = json.has("bot");
+        botEntity = bot ? json.get("bot").getAsInt() : -1;
     }
 
     /** Draws the other end's face: a player's head, or what the mod taking the call draws. */
@@ -191,6 +247,7 @@ public final class Calls {
                 return;
             }
             callee = other;
+            bot = false;
             VideoCall.begin(video, true);
             state = State.RINGING;
             id = 0;
@@ -205,6 +262,7 @@ public final class Calls {
             return;
         }
         callee = null;
+        bot = false;
         VideoCall.begin(video, false);
         state = State.CALLING;
         id = 0;
@@ -229,6 +287,11 @@ public final class Calls {
             if (cancelWhenPlaced) {
                 cancelWhenPlaced = false;
                 sendEnd();
+                return;
+            }
+            setBot(json);
+            if (bot && state == State.CALLING) {
+                state = State.RINGING; // They have no game of their own to say that it rings.
             }
         });
     }
@@ -323,7 +386,7 @@ public final class Calls {
 
     /** Whether this call has a mute button: with a player, or a contact that hears you. */
     public static boolean canMute() {
-        return audio != null || (callee != null && callee.hears(peer));
+        return (audio != null && !bot) || (callee != null && callee.hears(peer));
     }
 
     /** 0 to 1: how loud they are right now. */
@@ -359,6 +422,7 @@ public final class Calls {
                 id = eventId;
                 peer = json.get("from").getAsString();
                 name = json.get("name").getAsString();
+                setBot(json);
                 VideoCall.begin(json.has("video") && json.get("video").getAsBoolean(), false);
                 incomingShown = false;
                 ticks = 0;
@@ -367,6 +431,17 @@ public final class Calls {
                 args.addProperty("id", id);
                 args.addProperty("ringtone", PhoneRingtones.loud() ? PhoneRingtones.selected() : Ringtones.SILENT);
                 SocialClient.request("call_ringing", args);
+            }
+            case "call_bot" -> {
+                if (eventId == id && bot) {
+                    setBot(json);
+                }
+            }
+            case "call_say" -> {
+                if (eventId == id && state == State.ACTIVE) {
+                    said = json.get("text").getAsString();
+                    saidAt = Util.getMeasuringTimeMs();
+                }
             }
             case "call_ringing" -> {
                 if (eventId == id && state == State.CALLING) {
@@ -399,7 +474,9 @@ public final class Calls {
         NearbyVoice.reset();
         state = State.ACTIVE;
         activeSince = Util.getMeasuringTimeMs();
-        audio = callee == null ? new CallAudio() : null;
+        said = "";
+        // An NPC can't hear: the microphone stays off.
+        audio = callee == null ? new CallAudio(!bot) : null;
         virtualMuted = false;
         note(SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), 18, 0.5F);
     }
@@ -428,6 +505,7 @@ public final class Calls {
             callee.hungUp(peer);
         }
         callee = null;
+        bot = false;
         PhoneRingtones.stopRinging();
         if (audio != null) {
             audio.stop();

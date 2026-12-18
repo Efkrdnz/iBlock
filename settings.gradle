@@ -26,3 +26,5 @@ include 'casino'
 include 'devclient'
 // Maid add-on: MaidLink, video calls and AI texting with Touhou Little Maid (Orihime) maids. Requires :phone and :social.
 include 'maid'
+// NPC add-on: people with a phone who call, text, comment and take your photo, controlled with /npc. Requires :phone and :social.
+include 'npc'

@@ -90,6 +90,63 @@ public class MaidDemo implements ClientModInitializer {
         client.inGameHud.getChatHud().clear(false);
         MinecraftServer server = client.getServer();
         UUID self = client.player.getUuid();
+        String gearRun = System.getenv("MAIDLINK_GEAR_DEMO");
+        if (gearRun != null) {
+            int phase = tick / 70;
+            String mode = phase == 0 ? "sky" : phase == 1 ? "dark" : "classic";
+            String name = gearRun + "_" + mode;
+            switch (tick % 70) {
+                case 10 -> {
+                    io.github.efkrdnz.blockphone.client.api.PhoneAppearance.setModern(phase < 2);
+                    io.github.efkrdnz.blockphone.client.settings.PhoneSettings.setDarkMode(phase == 1);
+                    client.setScreen(new MaidListScreen(null));
+                }
+                case 30 -> shot(client, name);
+                case 33, 37, 41 -> {
+                    // A window resize can clear the hit list until the next frame.
+                    if (client.currentScreen instanceof io.github.efkrdnz.maidlink.client.MaidSettingsScreen) break;
+                    var screen = (MaidListScreen) client.currentScreen;
+                    var frame = screen.frame();
+                    boolean hit = screen.mouseClicked(frame.screenRight() - 9, frame.contentTop() + 6, 0);
+                    System.out.println("GEAR " + name + " hit=" + hit + " opened=" + client.currentScreen.getClass().getSimpleName());
+                }
+                case 46 -> shot(client, name + "_settings");
+                case 49 -> client.setScreen(new io.github.efkrdnz.blockphone.client.screen.ScrollingAppScreen(
+                        net.minecraft.text.Text.literal("Controls"), null, 0xff335577) {
+                    {
+                        addTitleButton(new String[]{"   o   ","   o   ","   o   ","ooooooo","   o   ","   o   ","   o   "}, () -> {});
+                        addTitleButton(new String[]{" ooo ","o   o","o  oo","o    "," ooo "}, () -> {});
+                        addTitleButton(new String[]{"o  o"," oo ","o  o"}, () -> {});
+                    }
+                    protected int renderScrolled(net.minecraft.client.gui.DrawContext c, int x, int y, int w, int mx, int my) {
+                        return 0;
+                    }
+                });
+                case 64 -> shot(client, name + "_controls");
+                case 68 -> { if (phase == 2) client.scheduleStop(); }
+            }
+            return;
+        }
+        if ("1".equals(System.getenv("MAIDLINK_INPUT_DEMO"))) {
+            switch (tick) {
+                case 20 -> client.setScreen(new io.github.efkrdnz.maidlink.client.MaidSettingsScreen(null));
+                case 40 -> shot(client, "voice_settings");
+                case 45 -> {
+                    var screen = client.currentScreen;
+                    try {
+                        var field = screen.getClass().getDeclaredField("inputButton");
+                        field.setAccessible(true);
+                        var button = (io.github.efkrdnz.blockphone.client.screen.PixelButton) field.get(screen);
+                        screen.mouseClicked(button.x() + 5, button.y() + 5, 0);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+                case 70 -> shot(client, "microphone");
+                case 90 -> client.scheduleStop();
+            }
+            return;
+        }
         switch (tick) {
             case 30 -> {
                 client.player.getInventory().selectedSlot = 1;

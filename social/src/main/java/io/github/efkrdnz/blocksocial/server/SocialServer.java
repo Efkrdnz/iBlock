@@ -1,6 +1,7 @@
 package io.github.efkrdnz.blocksocial.server;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.efkrdnz.blocksocial.BlockSocial;
@@ -36,7 +37,8 @@ public final class SocialServer {
     private static final int FEED_PAGE = 10;
     private static final int THREAD_PAGE = 50;
     private static final int PROFILE_PAGE = 30;
-    private static final int MAX_UPLOAD_CHUNKS = (ImageStore.MAX_BYTES + SocialPayloads.UPLOAD_CHUNK - 1) / SocialPayloads.UPLOAD_CHUNK;
+    private static final int MAX_UPLOAD_BYTES = ImageStore.MAX_BYTES + MessageVideo.MAX_BYTES;
+    private static final int MAX_UPLOAD_CHUNKS = (MAX_UPLOAD_BYTES + SocialPayloads.UPLOAD_CHUNK - 1) / SocialPayloads.UPLOAD_CHUNK;
 
     /** Least time between two actions of one kind by one player, in milliseconds. */
     private static final Map<String, Long> COOLDOWNS = Map.ofEntries(
@@ -46,10 +48,12 @@ public final class SocialServer {
             Map.entry("send_voice", 1_000L),
             Map.entry("send_photo", 2_000L),
             Map.entry("send_video", 3_000L),
+            Map.entry("post_video", 1_000L),
             Map.entry("dm_video", 1_000L),
             Map.entry("dm_image", 50L),
             Map.entry("voice", 50L),
             Map.entry("call", 2_000L),
+            Map.entry("call_say", 500L),
             Map.entry("like", 150L),
             Map.entry("follow", 300L),
             Map.entry("set_bio", 2_000L),
@@ -148,6 +152,7 @@ public final class SocialServer {
             case "send_voice" -> sendVoice(player, data, args);
             case "send_photo" -> sendPhoto(player, data, args);
             case "send_video" -> sendVideo(player, data, args);
+            case "post_video" -> streamVideo(player, requirePost(data, args).video);
             case "dm_video" -> dmVideo(player, data, args);
             case "dm_image" -> dmImage(player, data, args);
             case "voice" -> voice(player, data, args);
@@ -175,6 +180,7 @@ public final class SocialServer {
         out.addProperty("voiceSeconds", VoiceFormat.MAX_SECONDS);
         out.addProperty("calls", CallServer.allowed(player));
         out.addProperty("videoMessages", true);
+        out.addProperty("videoPosts", true);
         return out;
     }
 
@@ -212,55 +218,91 @@ public final class SocialServer {
     }
 
     private static JsonObject post(ServerPlayerEntity player, SocialData data, JsonObject args) {
-        byte[] png = takeUpload(player, args.get("upload").getAsInt());
-        int[] size = ImageStore.inspect(png);
-        if (size == null) {
-            throw new Refused("bad_image");
+        byte[] upload = takeUpload(player, args.get("upload").getAsInt());
+        byte[] png = upload;
+        byte[] video = null;
+        if (args.has("posterBytes")) {
+            int split = args.get("posterBytes").getAsInt();
+            if (split <= 0 || split > ImageStore.MAX_BYTES || split >= upload.length
+                    || upload.length - split > MessageVideo.MAX_BYTES) {
+                throw new Refused("bad_video");
+            }
+            video = Arrays.copyOfRange(upload, split, upload.length);
+            if (!MessageVideo.valid(video)) {
+                throw new Refused("bad_video");
+            }
+            png = Arrays.copyOf(upload, split);
         }
-        Post post = new Post();
-        try {
-            post.imageId = ImageStore.save(player.getServer(), png);
-        } catch (IOException e) {
-            BlockSocial.LOGGER.error("Could not save a Blockgram photo", e);
-            throw new Refused("server_error");
-        }
-        post.id = data.nextId();
-        post.author = player.getUuid();
-        post.time = System.currentTimeMillis();
-        post.width = size[0];
-        post.height = size[1];
-        post.caption = TextRules.clean(string(args, "caption"), TextRules.CAPTION);
-        post.details = TextRules.cleanDetails(args.get("details")).toString();
-        data.posts.add(post);
-        data.markDirty();
-
-        JsonObject event = new JsonObject();
-        event.addProperty("post", post.id);
-        event.addProperty("name", player.getGameProfile().getName());
-        broadcast(player, "post", event);
-
+        Post post = addPost(player.getServer(), data, player.getUuid(), player.getGameProfile().getName(), png,
+                string(args, "caption"), args.get("details"), video);
+        SocialBots.posted(player, post);
         JsonObject out = new JsonObject();
         out.add("post", postJson(player, data, post));
         return out;
     }
 
+    static Post addPost(MinecraftServer server, SocialData data, UUID author, String name, byte[] png, String caption,
+                        JsonElement details) {
+        return addPost(server, data, author, name, png, caption, details, null);
+    }
+
+    private static Post addPost(MinecraftServer server, SocialData data, UUID author, String name, byte[] png,
+                                String caption, JsonElement details, byte[] video) {
+        int[] size = ImageStore.inspect(png);
+        if (size == null) {
+            throw new Refused("bad_image");
+        }
+        Post post = new Post();
+        post.caption = TextRules.clean(caption, TextRules.CAPTION);
+        post.details = TextRules.cleanDetails(details).toString();
+        try {
+            post.imageId = ImageStore.save(server, png);
+            if (video != null) {
+                post.video = VideoStore.save(server, video);
+                post.videoBytes = video.length;
+            }
+        } catch (IOException e) {
+            if (post.imageId != null) {
+                ImageStore.delete(server, post.imageId);
+            }
+            BlockSocial.LOGGER.error("Could not save a Blockgram post", e);
+            throw new Refused("server_error");
+        }
+        post.id = data.nextId();
+        post.author = author;
+        post.time = System.currentTimeMillis();
+        post.width = size[0];
+        post.height = size[1];
+        data.posts.add(post);
+        data.markDirty();
+
+        JsonObject event = new JsonObject();
+        event.addProperty("post", post.id);
+        event.addProperty("name", name);
+        broadcast(server, author, "post", event);
+        return post;
+    }
+
     private static JsonObject like(ServerPlayerEntity player, SocialData data, JsonObject args) {
         Post post = requirePost(data, args);
-        boolean liked = args.get("liked").getAsBoolean();
-        boolean changed = liked ? post.likes.add(player.getUuid()) : post.likes.remove(player.getUuid());
-        if (changed) {
-            data.markDirty();
-            if (liked) {
-                JsonObject event = new JsonObject();
-                event.addProperty("post", post.id);
-                event.addProperty("name", player.getGameProfile().getName());
-                notify(player, post.author, "like", event);
-            }
-        }
+        setLiked(player.getServer(), data, post, player.getUuid(), player.getGameProfile().getName(),
+                args.get("liked").getAsBoolean());
         JsonObject out = new JsonObject();
         out.addProperty("likes", post.likes.size());
         out.addProperty("liked", post.likes.contains(player.getUuid()));
         return out;
+    }
+
+    static void setLiked(MinecraftServer server, SocialData data, Post post, UUID who, String name, boolean liked) {
+        if (liked ? post.likes.add(who) : post.likes.remove(who)) {
+            data.markDirty();
+            if (liked) {
+                JsonObject event = new JsonObject();
+                event.addProperty("post", post.id);
+                event.addProperty("name", name);
+                notify(server, who, post.author, "like", event);
+            }
+        }
     }
 
     private static JsonObject comments(ServerPlayerEntity player, SocialData data, JsonObject args) {
@@ -276,24 +318,31 @@ public final class SocialServer {
 
     private static JsonObject comment(ServerPlayerEntity player, SocialData data, JsonObject args) {
         Post post = requirePost(data, args);
-        String text = TextRules.clean(string(args, "text"), TextRules.COMMENT);
+        Comment comment = addComment(player.getServer(), data, post, player.getUuid(), player.getGameProfile().getName(),
+                string(args, "text"));
+        SocialBots.commented(player, post, comment.text());
+        JsonObject out = new JsonObject();
+        out.add("comment", commentJson(data, comment));
+        return out;
+    }
+
+    static Comment addComment(MinecraftServer server, SocialData data, Post post, UUID who, String name, String rawText) {
+        String text = TextRules.clean(rawText, TextRules.COMMENT);
         if (text.isEmpty()) {
             throw new Refused("empty");
         }
         if (post.comments.size() >= 200) {
             throw new Refused("too_many_comments");
         }
-        Comment comment = new Comment(data.nextId(), player.getUuid(), System.currentTimeMillis(), text);
+        Comment comment = new Comment(data.nextId(), who, System.currentTimeMillis(), text);
         post.comments.add(comment);
         data.markDirty();
         JsonObject event = new JsonObject();
         event.addProperty("post", post.id);
-        event.addProperty("name", player.getGameProfile().getName());
+        event.addProperty("name", name);
         event.addProperty("text", text);
-        notify(player, post.author, "comment", event);
-        JsonObject out = new JsonObject();
-        out.add("comment", commentJson(data, comment));
-        return out;
+        notify(server, who, post.author, "comment", event);
+        return comment;
     }
 
     private static JsonObject deletePost(ServerPlayerEntity player, SocialData data, JsonObject args) {
@@ -304,6 +353,7 @@ public final class SocialServer {
         data.posts.remove(post);
         data.markDirty();
         ImageStore.delete(player.getServer(), post.imageId);
+        VideoStore.delete(player.getServer(), post.video);
         return new JsonObject();
     }
 
@@ -332,7 +382,6 @@ public final class SocialServer {
     }
 
     private static JsonObject players(ServerPlayerEntity player, SocialData data) {
-        List<ServerPlayerEntity> online = player.getServer().getPlayerManager().getPlayerList();
         JsonArray list = new JsonArray();
         data.names.forEach((id, name) -> {
             if (id.equals(player.getUuid())) {
@@ -341,7 +390,7 @@ public final class SocialServer {
             JsonObject entry = new JsonObject();
             entry.addProperty("id", id.toString());
             entry.addProperty("name", name);
-            entry.addProperty("online", online.stream().anyMatch(p -> p.getUuid().equals(id)));
+            entry.addProperty("online", SocialBots.online(player.getServer(), id));
             list.add(entry);
         });
         JsonObject out = new JsonObject();
@@ -369,12 +418,13 @@ public final class SocialServer {
             JsonObject entry = new JsonObject();
             entry.addProperty("id", post.id);
             entry.addProperty("image", post.imageId);
+            if (post.video != null) entry.addProperty("video", true);
             posts.add(entry);
         }
         JsonObject out = new JsonObject();
         out.addProperty("id", id.toString());
         out.addProperty("name", data.name(id));
-        out.addProperty("online", player.getServer().getPlayerManager().getPlayer(id) != null);
+        out.addProperty("online", SocialBots.online(player.getServer(), id));
         out.addProperty("bio", data.bios.getOrDefault(id, ""));
         out.addProperty("self", id.equals(player.getUuid()));
         out.addProperty("postCount", data.postCount(id));
@@ -400,7 +450,7 @@ public final class SocialServer {
             JsonObject event = new JsonObject();
             event.addProperty("id", player.getUuidAsString());
             event.addProperty("name", player.getGameProfile().getName());
-            notify(player, target, "follow", event);
+            notify(player.getServer(), player.getUuid(), target, "follow", event);
         }
         JsonObject out = new JsonObject();
         out.addProperty("isFollowing", data.follows(player.getUuid(), target));
@@ -417,7 +467,7 @@ public final class SocialServer {
             JsonObject entry = new JsonObject();
             entry.addProperty("id", other.toString());
             entry.addProperty("name", data.name(other));
-            entry.addProperty("online", player.getServer().getPlayerManager().getPlayer(other) != null);
+            entry.addProperty("online", SocialBots.online(player.getServer(), other));
             list.add(entry);
         }
         JsonObject out = new JsonObject();
@@ -450,7 +500,7 @@ public final class SocialServer {
             JsonObject entry = new JsonObject();
             entry.addProperty("peer", peer.toString());
             entry.addProperty("name", data.name(peer));
-            entry.addProperty("online", player.getServer().getPlayerManager().getPlayer(peer) != null);
+            entry.addProperty("online", SocialBots.online(player.getServer(), peer));
             entry.add("last", messageJson(last));
             entry.addProperty("unread", data.unread(self, peer));
             entries.add(entry);
@@ -483,7 +533,7 @@ public final class SocialServer {
         out.add("messages", list);
         out.addProperty("more", start > 0);
         out.addProperty("name", data.name(peer));
-        out.addProperty("online", player.getServer().getPlayerManager().getPlayer(peer) != null);
+        out.addProperty("online", SocialBots.online(player.getServer(), peer));
         out.addProperty("unread", data.totalUnread(player.getUuid()));
         return out;
     }
@@ -594,7 +644,11 @@ public final class SocialServer {
         UUID peer = uuid(args, "peer");
         String id = string(args, "id");
         boolean theirs = VideoStore.inConversation(data.conversation(player.getUuid(), peer, false), id);
-        byte[] video = theirs ? VideoStore.read(player.getServer(), id) : null;
+        return streamVideo(player, theirs ? id : null);
+    }
+
+    private static JsonObject streamVideo(ServerPlayerEntity player, String id) {
+        byte[] video = id == null ? null : VideoStore.read(player.getServer(), id);
         if (video == null) {
             throw new Refused("not_found");
         }
@@ -632,8 +686,13 @@ public final class SocialServer {
 
     /** Adds a message to its conversation, trims old ones and tells the recipient. */
     private static JsonObject deliver(ServerPlayerEntity player, SocialData data, UUID to, Message message) {
-        MinecraftServer server = player.getServer();
-        List<Message> messages = data.conversation(player.getUuid(), to, true);
+        JsonObject out = deliver(player.getServer(), player.getUuid(), player.getGameProfile().getName(), data, to, message);
+        SocialBots.messaged(player, to, message.isVideo() ? "" : message.text());
+        return out;
+    }
+
+    static JsonObject deliver(MinecraftServer server, UUID from, String name, SocialData data, UUID to, Message message) {
+        List<Message> messages = data.conversation(from, to, true);
         messages.add(message);
         if (messages.size() > SocialData.MAX_MESSAGES_PER_CONVERSATION) {
             List<Message> old = messages.subList(0, messages.size() - SocialData.MAX_MESSAGES_PER_CONVERSATION);
@@ -677,14 +736,14 @@ public final class SocialServer {
                 }
             }
         }
-        data.markRead(player.getUuid(), to);
+        data.markRead(from, to);
         data.markDirty();
 
         ServerPlayerEntity recipient = server.getPlayerManager().getPlayer(to);
         if (recipient != null) {
             JsonObject event = new JsonObject();
             event.add("message", messageJson(message));
-            event.addProperty("name", player.getGameProfile().getName());
+            event.addProperty("name", name);
             event.addProperty("unread", data.totalUnread(to));
             sendEvent(recipient, "message", event);
         }
@@ -732,7 +791,7 @@ public final class SocialServer {
         }
         upload.data.writeBytes(chunk.data());
         upload.received++;
-        if (upload.data.size() > ImageStore.MAX_BYTES) {
+        if (upload.data.size() > MAX_UPLOAD_BYTES) {
             uploads.remove(id);
         }
     }
@@ -821,6 +880,10 @@ public final class SocialServer {
         json.addProperty("name", data.name(post.author));
         json.addProperty("time", post.time);
         json.addProperty("image", post.imageId);
+        if (post.video != null) {
+            json.addProperty("video", post.video);
+            json.addProperty("videoBytes", post.videoBytes);
+        }
         json.addProperty("w", post.width);
         json.addProperty("h", post.height);
         json.addProperty("caption", post.caption);
@@ -872,19 +935,19 @@ public final class SocialServer {
         return json;
     }
 
-    private static void notify(ServerPlayerEntity actor, UUID target, String type, JsonObject event) {
-        if (target.equals(actor.getUuid())) {
+    private static void notify(MinecraftServer server, UUID actor, UUID target, String type, JsonObject event) {
+        if (target.equals(actor)) {
             return;
         }
-        ServerPlayerEntity player = actor.getServer().getPlayerManager().getPlayer(target);
+        ServerPlayerEntity player = server.getPlayerManager().getPlayer(target);
         if (player != null) {
             sendEvent(player, type, event);
         }
     }
 
-    private static void broadcast(ServerPlayerEntity actor, String type, JsonObject event) {
-        for (ServerPlayerEntity player : actor.getServer().getPlayerManager().getPlayerList()) {
-            if (player != actor) {
+    private static void broadcast(MinecraftServer server, UUID actor, String type, JsonObject event) {
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (!player.getUuid().equals(actor)) {
                 sendEvent(player, type, event);
             }
         }

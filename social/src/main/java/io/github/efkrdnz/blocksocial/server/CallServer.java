@@ -104,6 +104,15 @@ public final class CallServer {
                 call.speaker.control(player, args);
                 yield new JsonObject();
             }
+            case "call_say" -> {
+                Call call = require(player, args);
+                String text = TextRules.clean(SocialServer.string(args, "text"), TextRules.MESSAGE);
+                SocialBots.Bot bot = SocialBots.get(call.other(player.getUuid()));
+                if (!call.active || bot == null) throw new Refused("call_gone");
+                if (text.isEmpty()) throw new Refused("empty");
+                SocialBots.safely(() -> bot.onCallText(player, text));
+                yield new JsonObject();
+            }
             case "call_end" -> {
                 Call call = require(player, args);
                 String reason = call.active ? "hangup" : player.getUuid().equals(call.caller) ? "cancelled" : "declined";
@@ -128,26 +137,64 @@ public final class CallServer {
         if (calls.containsKey(player.getUuid())) {
             throw new Refused("in_call");
         }
+        boolean video = args.has("video") && args.get("video").getAsBoolean();
+        SocialBots.Bot bot = SocialBots.get(to);
+        if (bot != null) {
+            if (calls.containsKey(to)) {
+                throw new Refused("call_busy");
+            }
+            JsonObject out = placed(start(player.getUuid(), to, video));
+            describe(player.getServer(), out, bot);
+            SocialBots.safely(() -> bot.onCall(player, video));
+            return out;
+        }
         ServerPlayerEntity callee = player.getServer().getPlayerManager().getPlayer(to);
+        return placed(ring(player.getServer(), player.getUuid(), player.getGameProfile().getName(), callee, video));
+    }
+
+    /** Rings {@code callee}'s phone for {@code caller}, a player or a {@link SocialBots.Bot}. */
+    static Call ring(MinecraftServer server, UUID caller, String name, @Nullable ServerPlayerEntity callee, boolean video) {
+        if (callee != null && !allowed(callee)) {
+            throw new Refused("calls_off");
+        }
+        if (calls.containsKey(caller)) {
+            throw new Refused("in_call");
+        }
         if (callee == null || !ServerPlayNetworking.canSend(callee, SocialPayloads.CallAudio.ID)) {
             throw new Refused("call_offline");
         }
         if (!callee.getInventory().contains(stack -> stack.isOf(PhoneItems.PHONE))) {
             throw new Refused("call_no_phone");
         }
-        if (calls.containsKey(to)) {
+        if (calls.containsKey(callee.getUuid())) {
             throw new Refused("call_busy");
         }
-        boolean video = args.has("video") && args.get("video").getAsBoolean();
-        Call call = new Call(nextId++, player.getUuid(), to, video);
-        calls.put(call.caller, call);
-        calls.put(call.callee, call);
+        Call call = start(caller, callee.getUuid(), video);
         JsonObject event = new JsonObject();
         event.addProperty("id", call.id);
-        event.addProperty("from", player.getUuidAsString());
-        event.addProperty("name", player.getGameProfile().getName());
+        event.addProperty("from", caller.toString());
+        event.addProperty("name", name);
         event.addProperty("video", video);
+        describe(server, event, SocialBots.get(caller));
         SocialServer.sendEvent(callee, "call_incoming", event);
+        return call;
+    }
+
+    private static Call start(UUID caller, UUID callee, boolean video) {
+        Call call = new Call(nextId++, caller, callee, video);
+        calls.put(caller, call);
+        calls.put(callee, call);
+        return call;
+    }
+
+    /** Tells the phone the other end is not a player, and which entity to show on video. */
+    private static void describe(MinecraftServer server, JsonObject json, @Nullable SocialBots.Bot bot) {
+        if (bot != null) {
+            json.addProperty("bot", bot.entityId(server));
+        }
+    }
+
+    private static JsonObject placed(Call call) {
         JsonObject out = new JsonObject();
         out.addProperty("id", call.id);
         out.addProperty("ringSeconds", RING_TICKS / 20);
@@ -173,10 +220,71 @@ public final class CallServer {
         if (!call.active) {
             call.active = true;
             tell(player.getServer(), call.caller, "call_active", call, null);
+            SocialBots.Bot bot = SocialBots.get(call.caller);
+            if (bot != null) {
+                SocialBots.safely(() -> bot.onCallAnswered(player));
+            }
         }
         JsonObject out = new JsonObject();
         out.addProperty("id", call.id);
         return out;
+    }
+
+    // ---- calls with someone who is not a player (see SocialBots) ----
+
+    /** {@code bot} picks up. */
+    static void answer(MinecraftServer server, UUID bot) {
+        Call call = calls.get(bot);
+        ServerPlayerEntity player = call == null ? null : server.getPlayerManager().getPlayer(call.caller);
+        if (player == null || call.active) {
+            return;
+        }
+        call.active = true;
+        tell(server, call.caller, "call_active", call, null);
+        SocialBots.safely(() -> SocialBots.get(bot).onCallAnswered(player));
+    }
+
+    static void hangUp(MinecraftServer server, UUID bot) {
+        Call call = calls.get(bot);
+        if (call != null) {
+            end(server, call, call.active ? "hangup" : bot.equals(call.caller) ? "cancelled" : "declined", bot);
+        }
+    }
+
+    @Nullable
+    static UUID talkingTo(UUID bot) {
+        Call call = calls.get(bot);
+        return call != null && call.active ? call.other(bot) : null;
+    }
+
+    static boolean say(MinecraftServer server, UUID bot, String text) {
+        Call call = calls.get(bot);
+        ServerPlayerEntity player = call == null || !call.active ? null : server.getPlayerManager().getPlayer(call.other(bot));
+        if (player == null || text.isEmpty()) {
+            return false;
+        }
+        JsonObject event = new JsonObject();
+        event.addProperty("id", call.id);
+        event.addProperty("text", text);
+        SocialServer.sendEvent(player, "call_say", event);
+        return true;
+    }
+
+    /** Their entity may load, unload or change worlds during the call: keep the phone's picture on it. */
+    private static void follow(MinecraftServer server, Call call) {
+        SocialBots.Bot bot = SocialBots.get(call.caller);
+        if (bot == null) {
+            bot = SocialBots.get(call.callee);
+        }
+        if (bot != null) {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(call.other(bot.id()));
+            if (player != null) {
+                JsonObject event = new JsonObject();
+                event.addProperty("id", call.id);
+                describe(server, event, bot);
+                SocialServer.sendEvent(player, "call_bot", event);
+            }
+        }
     }
 
     private static Call require(ServerPlayerEntity player, JsonObject args) {
@@ -195,6 +303,10 @@ public final class CallServer {
         for (UUID player : Set.of(call.caller, call.callee)) {
             if (!player.equals(by)) {
                 tell(server, player, "call_end", call, reason);
+            }
+            SocialBots.Bot bot = SocialBots.get(player);
+            if (bot != null) {
+                SocialBots.safely(() -> bot.onCallEnded(call.other(player), reason));
             }
         }
     }
@@ -233,6 +345,9 @@ public final class CallServer {
         for (Call call : new LinkedHashSet<>(calls.values())) {
             if (call.active) {
                 call.speaker.tick(server);
+                if (server.getTicks() % 20 == 0) {
+                    follow(server, call);
+                }
                 continue;
             }
             if (++call.ringTicks > RING_TICKS) {

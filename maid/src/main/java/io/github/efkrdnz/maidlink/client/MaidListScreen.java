@@ -30,6 +30,16 @@ public class MaidListScreen extends ScrollingAppScreen {
             " oo oo ",
             "ooooooo",
             " o o o "};
+    // Keep Sky on the custom pixel path. The Classic pattern is recognized by
+    // ScrollingAppScreen and replaced with a textured glyph that disappears here.
+    private static final String[] SKY_GEAR = {
+            "   o   ",
+            " ooooo ",
+            " oo oo ",
+            "oo   oo",
+            " oo oo ",
+            " ooooo ",
+            "   o   "};
     static final String[] CAMERA = {
             "       ",
             "ooooo  ",
@@ -56,7 +66,6 @@ public class MaidListScreen extends ScrollingAppScreen {
 
     public MaidListScreen(Screen home) {
         super(Text.translatable("app.maidlink.maidlink"), home, MaidLinkClient.ACCENT);
-        addTitleButton(GEAR, () -> client.setScreen(new MaidSettingsScreen(this)));
     }
 
     @Override
@@ -67,6 +76,8 @@ public class MaidListScreen extends ScrollingAppScreen {
     @Override
     protected void init() {
         super.init();
+        clearTitleButtons();
+        addTitleButton(frame.modern() ? SKY_GEAR : GEAR, () -> client.setScreen(new MaidSettingsScreen(this)));
         refresh();
     }
 

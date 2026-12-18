@@ -15,6 +15,8 @@ import io.github.efkrdnz.blocksocial.client.net.SocialClient;
 import io.github.efkrdnz.blocksocial.client.net.SocialException;
 import io.github.efkrdnz.blocksocial.client.ui.SocialIcons;
 import io.github.efkrdnz.blocksocial.client.ui.SocialScreen;
+import io.github.efkrdnz.blockphone.client.video.VideoStorage;
+import io.github.efkrdnz.blocksocial.client.net.VideoClips;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -42,6 +44,7 @@ public class ComposeScreen extends SocialScreen {
 
     private final FeedScreen feed;
     private final Path photo;
+    private final Path video;
     private final JsonObject metadata;
     private final List<PhotoMetadata.Entry> entries;
     private final Set<PhotoMetadata.Field> shared = EnumSet.noneOf(PhotoMetadata.Field.class);
@@ -54,15 +57,16 @@ public class ComposeScreen extends SocialScreen {
     public ComposeScreen(FeedScreen feed, Path photo) {
         super(Text.translatable("blockgram.blocksocial.new_post"), feed, FeedScreen.ACCENT);
         this.feed = feed;
-        this.photo = photo;
-        this.metadata = PhotoStorage.readMetadata(photo).orElseGet(JsonObject::new);
+        this.video = photo.getFileName().toString().endsWith(".mp4") ? photo : null;
+        this.photo = video == null ? photo : VideoStorage.posterFor(video);
+        this.metadata = video == null ? PhotoStorage.readMetadata(photo).orElseGet(JsonObject::new) : new JsonObject();
         this.entries = PhotoMetadata.describe(metadata);
         for (PhotoMetadata.Entry entry : entries) {
             if (!entry.field().privateByDefault()) {
                 shared.add(entry.field());
             }
         }
-        PhotoTextures.load(photo, 256, texture -> preview = texture);
+        PhotoTextures.load(this.photo, 256, texture -> preview = texture);
     }
 
     @Override
@@ -94,6 +98,7 @@ public class ComposeScreen extends SocialScreen {
     protected int renderScrolled(DrawContext ctx, int left, int top, int width, int mouseX, int mouseY) {
         int x = left + 4;
         int y = top;
+        if (video != null) return 0;
         if (entries.isEmpty()) {
             return drawWrapped(ctx, Text.translatable("blockgram.blocksocial.no_details"), x, y, width - 8, mutedInk());
         }
@@ -133,7 +138,7 @@ public class ComposeScreen extends SocialScreen {
         if (PhoneAppearance.modern()) {
             SocialStyle.corners(ctx, left + 4, top, frame.screenWidth() - 8, PREVIEW, 6, ModernUi.colors().bg());
         }
-        ctx.drawText(textRenderer, Text.translatable("blockgram.blocksocial.share_details"), left + 4, scrollTop() - 11, mutedInk(), false);
+        ctx.drawText(textRenderer, Text.translatable(video == null ? "blockgram.blocksocial.share_details" : "messages.blocksocial.video.pick"), left + 4, scrollTop() - 11, mutedInk(), false);
         Text label = Text.translatable(posting ? "blockgram.blocksocial.posting" : "blockgram.blocksocial.post");
         postButton.draw(ctx, textRenderer, label, posting ? 0xFF505060 : primary(FeedScreen.ACCENT), mouseX, mouseY);
         hit(postButton.x(), postButton.y(), postButton.width(), postButton.height(), this::post);
@@ -166,10 +171,21 @@ public class ComposeScreen extends SocialScreen {
         status = null;
         JsonObject details = PhotoMetadata.select(metadata, shared);
         String text = captionText;
-        CompletableFuture.supplyAsync(() -> encode(photo), Util.getIoWorkerExecutor())
-                .thenComposeAsync(png -> {
-                    JsonObject args = new JsonObject();
-                    args.addProperty("upload", SocialClient.upload(png));
+        var connection = client.getNetworkHandler();
+        JsonObject args = new JsonObject();
+        CompletableFuture.supplyAsync(() -> {
+            byte[] png = encode(photo);
+            if (video == null) return png;
+            // One upload per player. Keep the poster and clip together until the server validates both.
+            byte[] clip = VideoClips.read(video);
+            args.addProperty("posterBytes", png.length);
+            return java.nio.ByteBuffer.allocate(png.length + clip.length).put(png).put(clip).array();
+        }, Util.getIoWorkerExecutor())
+                .thenComposeAsync(media -> {
+                    if (connection == null || connection != client.getNetworkHandler() || video != null && !SocialClient.videoPosts()) {
+                        throw new SocialException("unavailable");
+                    }
+                    args.addProperty("upload", SocialClient.upload(media));
                     args.addProperty("caption", text);
                     args.add("details", details);
                     return SocialClient.request("post", args);

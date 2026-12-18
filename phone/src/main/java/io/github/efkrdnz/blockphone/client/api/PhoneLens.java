@@ -30,7 +30,7 @@ import org.lwjgl.opengl.GL30;
  * The phone's camera hardware: a live picture of the world, as the back camera (what the
  * player sees, without the hand) or the front camera (the player, from the phone held at
  * arm's length), cropped to the phone's shape and zoomed. The game's own view is never
- * changed: the front camera draws the world a second time, into a frame buffer of its own.
+ * changed: selfies and native video use a separate world render before the gameplay pass.
  *
  * <p>Apps that need the camera ({@link #request}) ask for it every tick; the highest
  * priority asking wins. The picture is a frame buffer texture, so draw it with
@@ -66,15 +66,16 @@ public final class PhoneLens {
     /** How quickly the shown zoom catches up: about two thirds of the way in this many ms. */
     private static final float ZOOM_EASE_MS = 70F;
     private static boolean everyFrame;
+    private static boolean nativeVideo;
 
     @Nullable
-    private static Framebuffer selfieWorld;
+    private static Framebuffer lensWorld;
     @Nullable
     private static SimpleFramebuffer view;
     @Nullable
     private static SimpleFramebuffer small;
     private static boolean viewSelfie;
-    private static boolean renderingSelfie;
+    private static boolean renderingLens;
     private static long lastSelfieAt;
     private static long lastActiveAt;
     private static final List<Runnable> listeners = new CopyOnWriteArrayList<>();
@@ -91,9 +92,19 @@ public final class PhoneLens {
      * @param wide   sideways (16:9) rather than upright (9:16)
      */
     public static void request(int priority, boolean selfie, float zoom, boolean wide) {
+        request(priority, selfie, zoom, wide, false);
+    }
+
+    /** Native video needs its own rear view even before the shutter starts the recorder. */
+    public static void requestVideo(boolean selfie, float zoom, boolean wide) {
+        request(PRIORITY_CAMERA, selfie, zoom, wide, true);
+    }
+
+    private static void request(int priority, boolean selfie, float zoom, boolean wide, boolean video) {
         long now = ticks;
         if (!active() || priority >= PhoneLens.priority) {
             PhoneLens.priority = priority;
+            nativeVideo = video;
             PhoneLens.selfie = selfie;
             PhoneLens.zoom = MathHelper.clamp(zoom, 1.0F, MAX_ZOOM);
             if (!active()) {
@@ -134,7 +145,12 @@ public final class PhoneLens {
 
     /** True while the front camera is drawing the world (the player is then seen from the phone). */
     public static boolean isRenderingSelfie() {
-        return renderingSelfie;
+        return renderingLens && selfie;
+    }
+
+    /** Suppress recursive capture and listener dispatch during either lens pass. */
+    public static boolean isRenderingLens() {
+        return renderingLens;
     }
 
     public static void init() {
@@ -153,7 +169,7 @@ public final class PhoneLens {
 
     // ---- called from GameRenderer ----
 
-    /** Before the world is drawn: the front camera's own drawing of the world. */
+    /** Before the world is drawn: draw the selected lens if it needs a separate pass. */
     public static void beforeWorld(RenderTickCounter tickCounter) {
         long now = Util.getMeasuringTimeMs();
         MinecraftClient client = MinecraftClient.getInstance();
@@ -172,23 +188,27 @@ public final class PhoneLens {
         if (Math.abs(shownZoom - zoom) < 0.002F) {
             shownZoom = zoom;
         }
-        if (!selfie) {
+        if (selfie) {
+            // The shared buffer may still contain a rear frame after switching lenses.
+            if (!viewSelfie || everyFrame || now - lastSelfieAt >= SELFIE_FRAME_MS || lensWorld == null) {
+                lastSelfieAt = now;
+                renderLens(client, tickCounter, Perspective.THIRD_PERSON_FRONT);
+            }
+        } else if (nativeVideo) {
+            renderLens(client, tickCounter, Perspective.FIRST_PERSON);
+        } else {
             return;
         }
-        if (everyFrame || now - lastSelfieAt >= SELFIE_FRAME_MS || selfieWorld == null) {
-            lastSelfieAt = now;
-            renderSelfie(client, tickCounter);
-        }
-        crop(selfieWorld);
-        viewSelfie = true;
+        crop(lensWorld);
+        viewSelfie = selfie;
     }
 
-    /** The world is drawn, the hand not yet: the back camera's picture, then the listeners. */
+    /** Only the outer gameplay pass publishes a frame. */
     public static void afterWorld() {
         if (!active()) {
             return;
         }
-        if (!selfie) {
+        if (!selfie && !nativeVideo) {
             crop(MinecraftClient.getInstance().getFramebuffer());
             viewSelfie = false;
         }
@@ -202,26 +222,26 @@ public final class PhoneLens {
         MinecraftClient.getInstance().getFramebuffer().beginWrite(true);
     }
 
-    private static void renderSelfie(MinecraftClient client, RenderTickCounter tickCounter) {
+    private static void renderLens(MinecraftClient client, RenderTickCounter tickCounter, Perspective lens) {
         Framebuffer main = client.getFramebuffer();
-        if (selfieWorld == null) {
-            selfieWorld = new SimpleFramebuffer(main.textureWidth, main.textureHeight, true, MinecraftClient.IS_SYSTEM_MAC);
-            selfieWorld.setClearColor(0, 0, 0, 1);
-        } else if (selfieWorld.textureWidth != main.textureWidth || selfieWorld.textureHeight != main.textureHeight) {
-            selfieWorld.resize(main.textureWidth, main.textureHeight, MinecraftClient.IS_SYSTEM_MAC);
+        if (lensWorld == null) {
+            lensWorld = new SimpleFramebuffer(main.textureWidth, main.textureHeight, true, MinecraftClient.IS_SYSTEM_MAC);
+            lensWorld.setClearColor(0, 0, 0, 1);
+        } else if (lensWorld.textureWidth != main.textureWidth || lensWorld.textureHeight != main.textureHeight) {
+            lensWorld.resize(main.textureWidth, main.textureHeight, MinecraftClient.IS_SYSTEM_MAC);
         }
         GameRenderer renderer = client.gameRenderer;
         GameRendererAccessor state = (GameRendererAccessor) renderer;
         boolean hand = state.blockphone$renderHand();
         boolean outline = state.blockphone$blockOutlineEnabled();
         Perspective perspective = client.options.getPerspective();
-        renderingSelfie = true;
+        renderingLens = true;
         try {
             // The world renderer draws into the game's frame buffer (and copies from it), so
             // stand ours in for it while the world is drawn from the phone.
-            ((MinecraftClientAccessor) client).blockphone$setFramebuffer(selfieWorld);
-            selfieWorld.beginWrite(true);
-            client.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
+            ((MinecraftClientAccessor) client).blockphone$setFramebuffer(lensWorld);
+            lensWorld.beginWrite(true);
+            client.options.setPerspective(lens);
             renderer.setRenderHand(false);
             renderer.setBlockOutlineEnabled(false);
             renderer.renderWorld(tickCounter);
@@ -230,7 +250,7 @@ public final class PhoneLens {
             renderer.setRenderHand(hand);
             renderer.setBlockOutlineEnabled(outline);
             ((MinecraftClientAccessor) client).blockphone$setFramebuffer(main);
-            renderingSelfie = false;
+            renderingLens = false;
             main.beginWrite(true);
         }
     }
@@ -275,9 +295,9 @@ public final class PhoneLens {
 
     private static void free() {
         shownZoom = zoom;
-        if (selfieWorld != null) {
-            selfieWorld.delete();
-            selfieWorld = null;
+        if (lensWorld != null) {
+            lensWorld.delete();
+            lensWorld = null;
         }
         if (view != null) {
             view.delete();

@@ -39,9 +39,10 @@ public final class GamesCheck {
         check(HomeLayout.catalog().offHome().equals(List.of(game)), "Get before play");
         check(!HomeLayout.canLaunch(game), "no launch before install");
         var home = new PhoneHomeScreen();
-        List<String> classes = List.of("SnakeGame", "BrickBreakerGame", "StackGame");
-        check(HomeLayout.games().size() == 3, "bundled games");
-        for (int i = 0; i < 3; i++) {
+        List<String> classes = List.of("SnakeGame", "BrickBreakerGame", "StackGame",
+                "ChessGame", "PebbleGame", "PrismGame");
+        check(HomeLayout.games().size() == classes.size(), "bundled games");
+        for (int i = 0; i < classes.size(); i++) {
             folder.open();
             for (int n = 0; n < i; n++) folder.move(PhoneNav.RIGHT);
             check(folder.take().open(home).getClass().getSimpleName().equals(classes.get(i)), classes.get(i));
@@ -52,12 +53,23 @@ public final class GamesCheck {
             PhoneSettings.get().operatingSystem = os;
             var tiles = HomeLayout.forLauncher(PhoneApps.home());
             check(tiles.equals(List.of(HomeLayout.FOLDER, normal)), "no duplicate " + os);
-            check(HomeLayout.games().size() == 4, "installed once");
+            check(HomeLayout.games().size() == classes.size() + 1, "installed once");
+            for (int column = 0; column < 3; column++) {
+                String expected = classes.get(column + 3);
+                folder.open();
+                PhoneApp small = folder.click(19 + column * 26, 83, 90, 140);
+                folder.open();
+                PhoneApp large = folder.click(38 + column * 52, 126, 180, 200);
+                check(small == large && large.open(home).getClass().getSimpleName().equals(expected),
+                        expected + " on both grids " + os);
+            }
             folder.open();
-            PhoneApp selected = folder.click(19, 83, 90, 140);
+            folder.click(72, 102, 90, 140);
+            PhoneApp selected = folder.click(19, 57, 90, 140);
             check(selected == game && selected.open(home) instanceof TimingScreen, "hand grid " + os);
             folder.open();
-            check(folder.click(38, 126, 180, 200) == game, "big grid " + os);
+            folder.click(142, 158, 180, 200);
+            check(folder.click(38, 74, 180, 200) == game, "big grid " + os);
             folder.open();
             check(folder.click(0, 0, 90, 140) == null && !folder.active(), "dismiss");
             check(normal.open(home) instanceof PingerScreen, "normal launch");
@@ -96,7 +108,7 @@ public final class GamesCheck {
         profile.home.add("blockphone:games");
         profile.known.clear();
         profile.known.add("blockphone:games");
-        check(HomeLayout.games().size() == 3 && PhoneApps.home().getFirst() == HomeLayout.FOLDER, "upgrade");
+        check(HomeLayout.games().size() == classes.size() && PhoneApps.home().getFirst() == HomeLayout.FOLDER, "upgrade");
         System.out.println("Games checks passed: " + checks);
     }
 }

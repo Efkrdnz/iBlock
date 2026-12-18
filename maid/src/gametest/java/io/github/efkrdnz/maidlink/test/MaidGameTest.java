@@ -11,6 +11,8 @@ import com.sun.net.httpserver.HttpServer;
 import io.github.efkrdnz.maidlink.ai.AiClient;
 import io.github.efkrdnz.maidlink.ai.AiException;
 import io.github.efkrdnz.maidlink.ai.AiProvider;
+import io.github.efkrdnz.maidlink.ai.AiSettings;
+import io.github.efkrdnz.maidlink.client.messages.MaidInputs;
 import io.github.efkrdnz.maidlink.ai.MaidBrain;
 import io.github.efkrdnz.maidlink.ai.SpeechClient;
 import io.github.efkrdnz.maidlink.ai.SpeechGate;
@@ -290,6 +292,117 @@ public class MaidGameTest implements FabricGameTest {
     }
 
     // ---- Talking out loud: speech to text and text to speech ----------------------
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void geminiInteractionSpeech(TestContext ctx) throws Exception {
+        String rejected = """
+                {"error":{"message":"This model only supports Interactions API."}}
+                """;
+        String answer = """
+                {"status":"completed","steps":[
+                  {"type":"user_input","content":[{"type":"text","text":"ignore prompt"}]},
+                  {"type":"thought","content":[{"type":"text","text":"ignore reasoning"}]},
+                  {"type":"model_output","content":[{"type":"text","text":" Merhaba "},{"type":"text","text":"dünya! "}]}]}
+                """;
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var paths = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        var requests = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        var headers = new java.util.concurrent.CopyOnWriteArrayList<com.sun.net.httpserver.Headers>();
+        server.createContext("/", exchange -> {
+            String path = exchange.getRequestURI().getPath();
+            paths.add(exchange.getRequestMethod() + " " + path);
+            headers.add(exchange.getRequestHeaders());
+            requests.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            String result = switch (path) {
+                case "/v1beta/models" -> "{\"models\":[{\"name\":\"models/gemini-3.8-flash\"}]}";
+                case "/v1beta/interactions" -> answer;
+                default -> rejected;
+            };
+            byte[] data = result.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(result.equals(rejected) ? 400 : 200, data.length);
+            try (var out = exchange.getResponseBody()) { out.write(data); }
+        });
+        server.start();
+        short[] pcm = tone(40640);
+        try {
+            String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1beta/";
+            for (String model : List.of("", "models/gemini-3.8-flash")) {
+                var client = new SpeechClient(AiProvider.GEMINI, "mock", base, model, "", "");
+                ctx.assertTrue(client.transcribe(pcm).get(10, TimeUnit.SECONDS).equals("Merhaba dünya!"), "Transcript");
+            }
+        } finally {
+            server.stop(0);
+        }
+        ctx.assertTrue(paths.equals(List.of("GET /v1beta/models", "POST /v1beta/models/gemini-3.8-flash:generateContent",
+                "POST /v1beta/interactions", "POST /v1beta/interactions")), "Routing: " + paths);
+        var h = headers.get(2);
+        ctx.assertTrue("mock".equals(h.getFirst("x-goog-api-key")) && "2026-05-20".equals(h.getFirst("Api-Revision"))
+                && "application/json".equals(h.getFirst("Content-Type")), "Interaction headers");
+        JsonObject body = JsonParser.parseString(requests.get(2)).getAsJsonObject();
+        JsonArray input = body.getAsJsonArray("input");
+        JsonObject audio = input.get(1).getAsJsonObject();
+        ctx.assertTrue(body.get("model").getAsString().equals("gemini-3.8-flash") && !body.get("store").getAsBoolean()
+                && input.size() == 2 && input.get(0).getAsJsonObject().get("text").getAsString().contains("exactly")
+                && audio.get("type").getAsString().equals("audio") && audio.get("mime_type").getAsString().equals("audio/wav"), "Input");
+        byte[] wav = java.util.Base64.getDecoder().decode(audio.get("data").getAsString());
+        var buffer = java.nio.ByteBuffer.wrap(wav).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        ctx.assertTrue(wav.length == 44 + pcm.length * 2 && buffer.getInt(24) == 16000 && buffer.getShort(22) == 1
+                && buffer.getShort(34) == 16 && buffer.getInt(40) == pcm.length * 2
+                && buffer.position(44).asShortBuffer().equals(java.nio.ShortBuffer.wrap(pcm)), "WAV samples");
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void geminiNoSpeechRetry(TestContext ctx) throws Exception {
+        for (int status : List.of(400, 401, 429, 503)) {
+            Fake mock = fake(status, status == 400 ? "Unknown model" : "This model only supports Interactions API.");
+            try {
+                new SpeechClient(AiProvider.GEMINI, "mock", mock.base(), "other", "", "")
+                        .transcribe(tone(80)).get(10, TimeUnit.SECONDS);
+                ctx.assertTrue(false, "Expected HTTP error");
+            } catch (java.util.concurrent.ExecutionException e) {
+                ctx.assertTrue(mock.lastPath().get().endsWith(":generateContent"), "Unexpected fallback " + status);
+                if (status == 429) ctx.assertTrue(AiException.of(e).code.equals("rate_limited"), "Lost quota error");
+            } finally {
+                mock.server().stop(0);
+            }
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void microphoneSelection(TestContext ctx) throws Exception {
+        class Input extends javax.sound.sampled.Mixer.Info {
+            Input(String name) { super(name, "Test", "Synthetic", "1"); }
+        }
+        var desk = new Input("Desk");
+        var headset = new Input("Headset");
+        var speaker = new Input("Playback");
+        var choices = MaidInputs.devices(new Input[]{desk, speaker, headset}, info -> info != speaker);
+        ctx.assertTrue(choices.size() == 2 && MaidInputs.resolve(choices, "") == null, "System default");
+        var file = java.nio.file.Files.createTempFile("maid-input", ".json");
+        try {
+            java.nio.file.Files.writeString(file, "{}");
+            var settings = AiSettings.load(file);
+            ctx.assertTrue(settings.microphone.isEmpty(), "Older settings should use System Default");
+            settings.microphone = choices.get(1).id();
+            settings.save(file);
+            String id = AiSettings.load(file).microphone;
+            var reordered = MaidInputs.devices(new Input[]{headset, desk}, info -> true);
+            ctx.assertTrue(MaidInputs.resolve(reordered, id) == headset, "Selection lost after reorder");
+            ctx.assertTrue(MaidInputs.resolve(choices.subList(0, 1), id) == null, "Missing device fallback");
+            ctx.assertTrue(MaidInputs.resolve(choices, id) == headset, "Reconnect");
+        } finally {
+            java.nio.file.Files.deleteIfExists(file);
+        }
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void geminiAutoAudio(TestContext ctx) throws Exception {
+        GeminiListenCheck.main(new String[0]);
+        ctx.complete();
+    }
 
     /** A short tone, as 16 kHz sound. */
     private static short[] tone(int samples) {

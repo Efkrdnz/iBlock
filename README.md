@@ -8,6 +8,7 @@ A pixel-art phone for Minecraft (Fabric 1.21.1), with add-ons for social media, 
 - **BlockSocial** (`social/`): Blockgram (share photos, like, comment), Messages (chat with players of your world) and BlockWeb (make little websites). Everything is saved in the world, no outside service.
 - **BlockBank** (`bank/`): a bank account in emeralds, ATMs, transfers between players, and paying villagers with your phone. A separate mod that needs BlockPhone (not BlockSocial).
 - **BlockCasino** (`casino/`): blackjack against a villager dealer and European roulette, alone or at tables with friends, played with your BlockBank money. A separate mod that needs BlockPhone and BlockBank.
+- **BlockNPC** (`npc/`): NPCs with a phone of their own, controlled with `/npc`: they follow you, call you, answer your texts, comment on your posts and take your photo for Blockgram. A separate mod that needs BlockPhone and BlockSocial.
 
 Status: early development. Working: the phone item, home screen, app API, **Camera** (photos and videos with sound, zoom, filters, selfie), **Gallery** (photos, videos and screenshots, viewer, video player, photo details), the **phone in hand** with a live screen and a minimap, **Maps** with saved places, **Notes**, **Settings** (wallpapers, notifications), the **App Store**, **Browser** (the real web, with the MCEF mod), **Blockgram**, **Messages** and **BlockWeb**. Want to make your own apps? Start with the [add-on tutorial](docs/TUTORIAL.md), then the [API reference](docs/ADDONS.md). Players' add-ons are listed in [Community add-ons](docs/COMMUNITY_ADDONS.md). See [docs/DESIGN.md](docs/DESIGN.md) for the plan.
 
@@ -71,7 +72,13 @@ Making videos uses **FFmpeg**. The first time you pick video mode, BlockPhone lo
 - **Notes**: tap **+** to write; the first line is the title. Notes save as you type and are kept on your computer (`blockphone/notes.json`), so they are the same in every world. In a note, the pin keeps it at the top, the book icon turns it into a written book in your inventory (costs one book in survival), and the bin deletes it (tap twice). On the phone in hand, Notes lists your notes; Enter reads one, Up and Down scroll.
 - **Flashlight**: tap the switch (or press Enter on the phone in hand). It lights up the spot you look at, up to 32 blocks away, and the space around you, using vanilla's invisible light blocks. The server places them only in air or still water, moves them as you move, and takes them all away when you turn it off, drop the phone, change worlds or log out. So nothing is left behind, and it needs BlockPhone on the server (single player and LAN always have it). A small torch in the status bar shows it is on. The server also saves where its lights are, so if it crashes with a flashlight on, the lights left behind are removed the next time their part of the world loads. Server owners can turn phone lights off with `/gamerule blockphoneLights false`.
 - **Paint**: start a blank canvas (tall, wide or square) or **Draw on a photo** from the Gallery (also the **Edit** button when viewing a photo). Pen, eraser, fill and colour picker, 7 brush sizes and 16 colours. Left click paints, right click erases, the mouse wheel zooms, middle drag moves around, **F** or **Big** fills the whole game window, Ctrl+Z undoes. On a photo, the eraser brings back the original. **Save** adds a new photo to the Gallery and keeps the original, so a painting can be posted like any photo.
-- **Games**: Snake, Brick Breaker and Stack, with your best scores kept (`blockphone/games.json`). Space or a click starts, P pauses; arrows or WASD steer, and in Brick Breaker the mouse moves the paddle too.
+- **Games** includes Snake, Brick Breaker, Stack and three more built-in games. Arcade best scores are kept in `blockphone/games.json`.
+  - **Chess** lets two players with phones on the same BlockPhone server play against each other. Pick a clock, increment and colour. Enter a player name for a private chat invitation or leave it blank for a shareable code. Click the invitation or enter the code, review the game and choose **Join game**. Invitations expire after five minutes. Clocks keep running while the phone is closed. After disconnecting, rejoin within a minute and reopen Chess to continue before your time runs out. Games end when the server stops.
+    - Choose **vs Bot** for an offline game. Pick your colour, minutes and increment, then select Pip (Easy, playful knight moves), Ember (Medium, attacks with checks), Sage (Hard, controls the centre) or Onyx (Expert, calculates deeper exchanges). Bot moves run locally on one low-priority worker. Reopening Chess resumes the game with the clock running. Leaving the world ends it.
+    - Automatic dead-position draws cover insufficient material and sealed king-and-pawn walls where all pawns are paired and neither king can reach a capture. Other dead positions, including some fortresses with trapped pieces, can continue until another ending condition is met.
+  - **Pebble Isle** is a tiny 3D island. Fly with WASD and Space/Shift, drag to look, and click to break or right-click to build. Pick a material with the wheel or 1–7. The island lasts until you exit Minecraft.
+  - **Prism Pop** scores points for placing pieces and clearing rows and columns. Drag a piece onto the board or tap the piece and its destination. Clear lines on consecutive turns for a combo. The round ends when no remaining piece fits.
+  - For the arcade games, Space or a click starts and P pauses. Arrows or WASD steer in Snake and Brick Breaker. The mouse also moves the paddle.
 - **Notifications**: Settings > Notifications turns pop-ups off per app, or all at once with Do Not Disturb.
 - **Ringtone**: Settings > Ringtone picks how the phone rings for calls: Classic, Chime, Marimba, Retro, Pling, Harp (note block tunes) or Silent. Tap one to hear it. Do Not Disturb silences it too.
 
@@ -294,6 +301,29 @@ Open **Casino** on the phone and it turns sideways and fills the screen, like th
 
 The server needs BlockCasino (and BlockBank) too. Works in single player, LAN and on servers.
 
+## BlockNPC
+
+`/npc spawn <name>` puts someone next to you who follows you around, looks at you and has a phone. On your phone they are like any player: text them, call them, or open their Blockgram profile. No cheats are needed for your own NPCs (up to 3 each; operators have no limit and control everyone's).
+
+<img src="docs/images/blocknpc/call.png" width="420" alt="On a call with an NPC"> <img src="docs/images/blocknpc/video-call.png" width="420" alt="A video call"> <img src="docs/images/blocknpc/chat.png" width="420" alt="Asking for a call in a text"> <img src="docs/images/blocknpc/photo.png" width="420" alt="The photo it took of you, on Blockgram">
+
+| Command | What the NPC does |
+| --- | --- |
+| `/npc call <npc>`, `/npc video <npc>` | Calls you, with or without video. On the call, type to talk; its answers show as subtitles. |
+| `/npc hangup <npc>` | Ends its call. |
+| `/npc photo <npc>` | Comes over, takes your photo and posts it on Blockgram with your coordinates. To choose the caption: `/npc photo <npc> <player> <caption>`. |
+| `/npc comment <npc> [text]` | Comments on your latest Blockgram post. |
+| `/npc message <npc> <player> <text>` | Texts you. |
+| `/npc say <npc> <text>` | Says it on the call, or in chat to everyone near. |
+| `/npc follow`, `stay`, `wander`, `come <npc>` | Follows you, waits, strolls around, or comes to you from anywhere. |
+| `/npc goto <npc> <x> <y> <z>` | Walks there and stays. |
+| `/npc auto <npc> true\|false` | Whether it answers texts and comments on players' new posts by itself (on at first). |
+| `/npc list`, `/npc remove <npc>` | Shows your NPCs, or removes one. |
+
+You can also just ask, in a text or on a call: "call me", "video call me", "take a photo of me", "follow me", "come here", "wait here", "where are you?". Only its owner can send it places. It looks for words it knows and sends nothing to any online service.
+
+**The photo shows everyone on the server where you are**, as its coordinates are in the caption. Only you (or an operator) can have one taken of you.
+
 ## Build
 
 Requires Java 21.
@@ -302,7 +332,7 @@ Requires Java 21.
 ./gradlew build
 ```
 
-Jars end up in `phone/build/libs/`, `social/build/libs/`, `tech/build/libs/`, `spy/build/libs/`, `bank/build/libs/`, `casino/build/libs/` and `example-app/build/libs/` (the example addon, not needed to play).
+Jars end up in `phone/build/libs/`, `social/build/libs/`, `tech/build/libs/`, `spy/build/libs/`, `bank/build/libs/`, `casino/build/libs/`, `npc/build/libs/` and `example-app/build/libs/` (the example addon, not needed to play).
 
 ## Run in development
 
@@ -328,3 +358,5 @@ This starts Minecraft with the phone and BlockSocial. Every player gets a free p
 For the bank: `./gradlew :bank:runClient`. Its in-game tests run on a headless server with `./gradlew :bank:runGametest`, and `./gradlew :bank:runDemo` plays a scripted tour that saves screenshots in `bank/build/demo/screenshots/` (it needs a display; on a server use `xvfb-run`).
 
 For the casino: `./gradlew :casino:runClient`, with `./gradlew :casino:runGametest` for its tests and `./gradlew :casino:runDemo` for a scripted tour that deals a hand, spins the wheel and saves screenshots in `casino/build/demo/screenshots/`.
+
+For the NPCs: `./gradlew :npc:runGametest` for the tests and `./gradlew :npc:runDemo` for a scripted tour with calls, texts, a comment and a photo, with screenshots in `npc/build/demo/screenshots/`.

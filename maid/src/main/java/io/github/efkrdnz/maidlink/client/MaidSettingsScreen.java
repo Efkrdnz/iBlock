@@ -35,6 +35,7 @@ public class MaidSettingsScreen extends AppScreen {
     private PixelButton listButton;
     private PixelButton bubblesButton;
     private PixelButton testButton;
+    private PixelButton inputButton;
     private PixelButton speechButton;
     private PixelButton voiceButton;
     @Nullable
@@ -110,7 +111,8 @@ public class MaidSettingsScreen extends AppScreen {
         y += 16;
         voiceButton = new PixelButton(left, y, w, 13);
         y += 16;
-        testButton = new PixelButton(left, y, w, 13);
+        inputButton = new PixelButton(left, y, w - 48, 13);
+        testButton = new PixelButton(left + w - 46, y, 46, 13);
         y += 17;
         bottomY = y;
     }
@@ -160,6 +162,7 @@ public class MaidSettingsScreen extends AppScreen {
                 speechOk ? neutral : modern ? ModernUi.colors().card() : 0xFF4A2A30, mouseX, mouseY);
         voiceButton.draw(ctx, textRenderer, settings.voice.isEmpty() ? Text.translatable("maidlink.settings.her_voice.own")
                 : Text.translatable("maidlink.settings.her_voice", settings.voice), speechOk ? neutral : modern ? ModernUi.colors().card() : 0xFF2A2A34, mouseX, mouseY);
+        inputButton.draw(ctx, textRenderer, Text.translatable("maidlink.input.title"), neutral, mouseX, mouseY);
         testButton.draw(ctx, textRenderer, Text.translatable(testing ? "maidlink.settings.testing" : "maidlink.settings.test"),
                 primary, mouseX, mouseY);
         int y = bottomY;
@@ -234,6 +237,11 @@ public class MaidSettingsScreen extends AppScreen {
                         preview(speech);
                     }
                 }
+                return true;
+            }
+            if (inputButton.contains(mouseX, mouseY)) {
+                PhoneSounds.click();
+                client.setScreen(new MaidInputScreen(this));
                 return true;
             }
             if (testButton.contains(mouseX, mouseY) && !testing) {

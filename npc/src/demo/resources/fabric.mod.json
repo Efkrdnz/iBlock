@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blocknpc-demo",
+  "version": "1.0.0",
+  "name": "BlockNPC demo tour",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.efkrdnz.blocknpc.demo.NpcDemo"]
+  },
+  "depends": {
+    "blocknpc": "*"
+  }
+}

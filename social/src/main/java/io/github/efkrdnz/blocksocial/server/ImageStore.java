@@ -35,13 +35,20 @@ public final class ImageStore {
 
     /** Checks an uploaded photo and returns its size, or null when it is not a usable PNG. */
     public static int @Nullable [] inspect(byte[] png) {
-        if (png.length < PNG_MAGIC.length || png.length > MAX_BYTES) {
+        if (png.length < 24 || png.length > MAX_BYTES) {
             return null;
         }
         for (int i = 0; i < PNG_MAGIC.length; i++) {
             if (png[i] != PNG_MAGIC[i]) {
                 return null;
             }
+        }
+        // Bound poster dimensions before ImageIO allocates a raster.
+        var header = java.nio.ByteBuffer.wrap(png);
+        if (header.getInt(8) != 13 || header.getInt(12) != 0x49484452
+                || header.getInt(16) <= 0 || header.getInt(16) > MAX_SIDE
+                || header.getInt(20) <= 0 || header.getInt(20) > MAX_SIDE) {
+            return null;
         }
         try {
             BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));

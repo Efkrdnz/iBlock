@@ -35,7 +35,7 @@ public final class VideoClips {
         }, client);
     }
 
-    private static byte[] read(Path file) {
+    public static byte[] read(Path file) {
         try (var stream = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
             byte[] bytes = stream.readNBytes(MessageVideo.MAX_BYTES + 1);
             if (bytes.length > MessageVideo.MAX_BYTES) {
@@ -51,6 +51,19 @@ public final class VideoClips {
     }
 
     public static CompletableFuture<Path> download(String peer, String id, int bytes) {
+        JsonObject args = new JsonObject();
+        args.addProperty("peer", peer);
+        args.addProperty("id", id);
+        return download("dm_video", args, id, bytes);
+    }
+
+    public static CompletableFuture<Path> downloadPost(JsonObject post) {
+        JsonObject args = new JsonObject();
+        args.addProperty("post", post.get("id").getAsLong());
+        return download("post_video", args, post.get("video").getAsString(), post.get("videoBytes").getAsInt());
+    }
+
+    private static CompletableFuture<Path> download(String action, JsonObject args, String id, int bytes) {
         if (active != null) {
             return CompletableFuture.failedFuture(new SocialException("slow_down"));
         }
@@ -59,10 +72,7 @@ public final class VideoClips {
         }
         Download download = new Download(MessageVideo.PREFIX + id, bytes);
         active = download;
-        JsonObject args = new JsonObject();
-        args.addProperty("peer", peer);
-        args.addProperty("id", id);
-        return SocialClient.request("dm_video", args).whenComplete((json, error) -> active = null)
+        return SocialClient.request(action, args).whenComplete((json, error) -> active = null)
                 .thenApplyAsync(json -> {
                     if (download.received != bytes || json.get("bytes").getAsInt() != bytes || !MessageVideo.valid(download.data)) {
                         throw new SocialException("bad_video");

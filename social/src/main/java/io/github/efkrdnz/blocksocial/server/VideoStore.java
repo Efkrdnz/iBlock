@@ -14,7 +14,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
 import org.jetbrains.annotations.Nullable;
 
-/** Private clips live outside the public photo store. Only server-generated ids are file names. */
+/** Clips are served only through an existing post or a matching conversation. Only server-generated ids are file names. */
 final class VideoStore {
     private static final Pattern ID = Pattern.compile("[0-9a-f]{32}");
 
@@ -29,7 +29,13 @@ final class VideoStore {
         String id = UUID.randomUUID().toString().replace("-", "");
         Path file = file(server, id);
         Files.createDirectories(file.getParent());
-        Files.write(file, bytes, StandardOpenOption.CREATE_NEW);
+        var output = Files.newOutputStream(file, StandardOpenOption.CREATE_NEW);
+        try (output) {
+            output.write(bytes);
+        } catch (IOException e) {
+            delete(server, id);
+            throw e;
+        }
         return id;
     }
 
@@ -54,7 +60,7 @@ final class VideoStore {
             try {
                 Files.deleteIfExists(file(server, id));
             } catch (IOException e) {
-                BlockSocial.LOGGER.warn("Could not delete message video {}", id, e);
+                BlockSocial.LOGGER.warn("Could not delete video {}", id, e);
             }
         }
     }

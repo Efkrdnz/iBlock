@@ -26,21 +26,21 @@ public abstract class GameRendererMixin {
         }
     }
 
-    /** Before the world: the phone in hand's live screen, then the front camera's own view of the world. */
+    /** Before the world: the phone in hand's live screen, then any separate phone lens pass. */
     @Inject(method = "renderWorld", at = @At("HEAD"))
     private void blockphone$beforeWorld(RenderTickCounter tickCounter, CallbackInfo ci) {
-        if (!PhoneLens.isRenderingSelfie() && !RemoteLens.isRendering()) {
+        if (!PhoneLens.isRenderingLens() && !RemoteLens.isRendering()) {
             RemoteLens.beforeWorld(tickCounter);
             HandheldPhone.paintLive();
             PhoneLens.beforeWorld(tickCounter);
         }
     }
 
-    /** The world is drawn and the hand is not yet: what the back camera sees. */
+    /** The world is drawn and the hand is not yet: publish the phone frame. */
     @Inject(method = "renderWorld", at = @At(value = "INVOKE_STRING",
             target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=hand"))
     private void blockphone$afterWorld(RenderTickCounter tickCounter, CallbackInfo ci) {
-        if (!PhoneLens.isRenderingSelfie() && !RemoteLens.isRendering()) {
+        if (!PhoneLens.isRenderingLens() && !RemoteLens.isRendering()) {
             PhoneLens.afterWorld();
         }
     }

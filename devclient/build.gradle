@@ -16,6 +16,7 @@ dependencies {
     implementation project(path: ':spy', configuration: 'namedElements')
     implementation project(path: ':bank', configuration: 'namedElements')
     implementation project(path: ':casino', configuration: 'namedElements')
+    implementation project(path: ':npc', configuration: 'namedElements')
     modLocalRuntime "maven.modrinth:mcef:${project.mcef_version}"
 }
 
@@ -27,6 +28,7 @@ loom {
         spytech { sourceSet project(':spy').sourceSets.main }
         blockbank { sourceSet project(':bank').sourceSets.main }
         blockcasino { sourceSet project(':casino').sourceSets.main }
+        blocknpc { sourceSet project(':npc').sourceSets.main }
     }
     runs {
         client {

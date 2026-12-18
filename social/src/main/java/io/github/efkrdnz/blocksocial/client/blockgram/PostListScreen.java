@@ -13,6 +13,11 @@ import io.github.efkrdnz.blocksocial.client.profile.ProfileScreen;
 import io.github.efkrdnz.blocksocial.client.ui.PlayerFaces;
 import io.github.efkrdnz.blocksocial.client.ui.LinkText;
 import java.util.List;
+import io.github.efkrdnz.blockphone.client.gallery.VideoViewerScreen;
+import io.github.efkrdnz.blockphone.client.handheld.HandheldPhone;
+import io.github.efkrdnz.blockphone.client.screen.PhoneScreen;
+import io.github.efkrdnz.blocksocial.client.net.VideoClips;
+import io.github.efkrdnz.blocksocial.client.net.SocialException;
 import io.github.efkrdnz.blocksocial.client.ui.SocialIcons;
 import io.github.efkrdnz.blocksocial.client.ui.SocialScreen;
 import io.github.efkrdnz.blocksocial.client.ui.SocialTime;
@@ -26,6 +31,31 @@ public abstract class PostListScreen extends SocialScreen {
     public static final int ACCENT = 0xFFB0508A;
     protected static final int PAD = 3;
     private static final int HEART_RED = 0xFFE0405A;
+
+    private String waitingVideo;
+
+    private void playVideo(JsonObject post) {
+        if (waitingVideo != null || !displayedOnPhone()) return;
+        waitingVideo = post.get("video").getAsString();
+        var connection = client.getNetworkHandler();
+        VideoClips.downloadPost(post).whenCompleteAsync((file, error) -> {
+            waitingVideo = null;
+            if (!displayedOnPhone() || connection != client.getNetworkHandler()) {
+                if (file != null) VideoViewerScreen.discardMessageFile(file);
+                return;
+            }
+            if (error != null) {
+                status = SocialException.describe(error);
+                return;
+            }
+            Screen viewer = VideoViewerScreen.message(this, file);
+            if (client.currentScreen == null && viewer instanceof PhoneScreen phone) {
+                HandheldPhone.showScreen(phone);
+            } else {
+                client.setScreen(viewer);
+            }
+        }, client);
+    }
 
     protected PostListScreen(Text title, Screen parent) {
         super(title, parent, ACCENT);
@@ -86,11 +116,23 @@ public abstract class PostListScreen extends SocialScreen {
                 Text label = Text.translatable(SocialImages.isFailed(imageId) ? "blockgram.blocksocial.photo_failed" : "social.blocksocial.loading");
                 ctx.drawText(textRenderer, label, x + (inner - textRenderer.getWidth(label)) / 2, y + photoHeight / 2 - 4, mutedInk(), false);
             }
+            if (post.has("video")) {
+                boolean loading = post.get("video").getAsString().equals(waitingVideo);
+                Text label = Text.translatable(loading ? "social.blocksocial.loading" : "messages.blocksocial.video.play");
+                int mid = y + photoHeight / 2;
+                int half = textRenderer.getWidth(label) / 2 + 5;
+                ctx.fill(x + inner / 2 - half, mid - 7, x + inner / 2 + half, mid + 7, 0xCC111111);
+                ctx.drawCenteredTextWithShadow(textRenderer, label, x + inner / 2, mid - 4, 0xFFFFFFFF);
+            }
             if (modern) {
                 SocialStyle.corners(ctx, x, y, inner, photoHeight, 4, ModernUi.colors().card());
             }
         }
         hit(x, y, inner, photoHeight, () -> {
+            if (post.has("video")) {
+                playVideo(post);
+                return;
+            }
             // A tap on the photo likes it, as on other photo apps; it never un-likes.
             if (!post.get("liked").getAsBoolean()) {
                 toggleLike(post);

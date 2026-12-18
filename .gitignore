@@ -23,3 +23,6 @@ bin/
 .DS_Store
 Thumbs.db
 run2/
+
+# Finished jars from build-all.bat
+/jars/

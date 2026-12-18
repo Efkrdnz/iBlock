@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "blocknpc",
+  "version": "${version}",
+  "name": "BlockNPC",
+  "description": "NPCs with a phone: they follow you, call you, answer your texts, comment on your Blockgram posts and take your photo. You control them with /npc.",
+  "authors": [
+    "efkrdnz"
+  ],
+  "contact": {
+    "sources": "https://github.com/Efkrdnz/iBlock"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/blocknpc/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.efkrdnz.blocknpc.BlockNpc"
+    ],
+    "client": [
+      "io.github.efkrdnz.blocknpc.client.BlockNpcClient"
+    ]
+  },
+  "mixins": [
+    "blocknpc.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "blockphone": "*",
+    "blocksocial": "*"
+  }
+}

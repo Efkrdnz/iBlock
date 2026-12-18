@@ -18,7 +18,7 @@ final class MaidMic {
     static final int RATE = 16_000;
     /** 20 ms. */
     static final int FRAME = RATE / 50;
-    private static final int[] MIC_RATES = {48_000, 16_000, 44_100};
+    private final String device;
     /** At most this much waits to be read (about 2 seconds): more is dropped. */
     private static final int MAX_WAITING = 100;
 
@@ -28,8 +28,10 @@ final class MaidMic {
     /** Set if no microphone could be opened. */
     private volatile boolean failed;
     private volatile boolean opened;
+    private volatile TargetDataLine activeLine;
 
-    MaidMic() {
+    MaidMic(String device) {
+        this.device = device;
         thread = new Thread(this::run, "MaidLink microphone");
         thread.setDaemon(true);
         thread.start();
@@ -56,6 +58,8 @@ final class MaidMic {
 
     void close() {
         running = false;
+        TargetDataLine line = activeLine;
+        if (line != null) line.close(); // Unblock any pending read when the call ends.
     }
 
     private void run() {
@@ -65,25 +69,29 @@ final class MaidMic {
         }
         TargetDataLine line = null;
         int rate = 0;
-        // A few tries: the microphone may still be closing from a moment ago.
+        var selected = device.isEmpty() ? null : MaidInputs.resolve(MaidInputs.available(), device);
+        // Retry a busy device briefly before falling back, retaining the user's preference.
         for (int attempt = 0; attempt < 5 && line == null && running; attempt++) {
-            for (int r : MIC_RATES) {
+            if (attempt == 2) selected = null;
+            for (int r : MaidInputs.RATES) {
+                TargetDataLine candidate = null;
                 try {
                     AudioFormat format = new AudioFormat(r, 16, 1, true, false);
-                    DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
-                    if (!AudioSystem.isLineSupported(info)) {
-                        continue;
-                    }
-                    TargetDataLine l = (TargetDataLine) AudioSystem.getLine(info);
-                    l.open(format, r / 10 * 2);
-                    l.start();
-                    line = l;
+                    DataLine.Info info = MaidInputs.line(r);
+                    candidate = (TargetDataLine) (selected == null ? AudioSystem.getLine(info)
+                            : AudioSystem.getMixer(selected).getLine(info));
+                    candidate.open(format, r / 10 * 2);
+                    if (!running) return;
+                    candidate.start();
+                    line = candidate;
                     rate = r;
                     break;
                 } catch (Exception e) {
                     if (attempt == 4) {
                         MaidLink.LOGGER.warn("Could not open the microphone at {} Hz", r, e);
                     }
+                } finally {
+                    if (candidate != null && line == null) candidate.close();
                 }
             }
             if (line == null) {
@@ -94,7 +102,11 @@ final class MaidMic {
             failed = true;
             return;
         }
+        if (!device.isEmpty() && selected == null) {
+            MaidLink.LOGGER.warn("MaidLink: selected input unavailable, using System Default for this call");
+        }
         MaidLink.LOGGER.info("MaidLink: listening on the microphone at {} Hz", rate);
+        activeLine = line;
         opened = true;
         int per = rate / 50; // Mic samples in 20 ms.
         byte[] buffer = new byte[per * 2];
@@ -102,7 +114,9 @@ final class MaidMic {
             while (running) {
                 int read = 0;
                 while (read < buffer.length && running) {
-                    read += line.read(buffer, read, buffer.length - read);
+                    int count = line.read(buffer, read, buffer.length - read);
+                    if (count <= 0) throw new IllegalStateException("Input disconnected");
+                    read += count;
                 }
                 short[] frame = new short[FRAME];
                 for (int i = 0; i < FRAME; i++) {
@@ -118,10 +132,12 @@ final class MaidMic {
                 push(frame);
             }
         } catch (Exception e) {
-            MaidLink.LOGGER.warn("The microphone stopped", e);
-            failed = true;
+            if (running) {
+                MaidLink.LOGGER.warn("The microphone stopped", e);
+                failed = true;
+            }
         } finally {
-            line.stop();
+            activeLine = null;
             line.close();
         }
     }

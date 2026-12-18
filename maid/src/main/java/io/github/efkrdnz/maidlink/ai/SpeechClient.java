@@ -46,6 +46,15 @@ public final class SpeechClient {
 
     /** Models picked from the provider's list, per provider and key. */
     private static final Map<String, String> PICKED = new ConcurrentHashMap<>();
+    private record Endpoint(String base, String model) {}
+    private static final java.util.Set<Endpoint> INTERACTIONS_ONLY = ConcurrentHashMap.newKeySet();
+    // Exact IDs only. The chat model list filters out services without generateContent.
+    private static final List<String> TRANSCRIBERS = List.of("gemini-transcribe-1", "gemini-3.5-transcribe");
+    private static final List<String> LISTEN_ORDER = List.of("gemini-transcribe-1", "gemini-3.5-transcribe",
+            "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash",
+            "gemini-2.5-flash", "gemini-2.5-flash-lite");
+    private static final Map<String, List<String>> LISTENERS = new ConcurrentHashMap<>();
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("maidlink");
 
     private final AiProvider provider;
     private final String key;
@@ -99,10 +108,147 @@ public final class SpeechClient {
     /** What was said in {@code pcm} (16 kHz), or "" if nothing. */
     public CompletableFuture<String> transcribe(short[] pcm) {
         byte[] wav = wav(pcm);
-        return model(false).thenCompose(model -> provider == AiProvider.GEMINI
-                ? AiClient.send(geminiTranscribe(model, wav)).thenApply(SpeechClient::geminiText)
-                : AiClient.send(openAiTranscribe(model, wav)).thenApply(json -> json.has("text")
+        if (provider == AiProvider.GEMINI) {
+            return transcribeGemini(wav).exceptionally(error -> {
+                // MaidVoice logs the exception. Provider bodies can echo credentials or input.
+                AiException failure = AiException.of(error);
+                throw new AiException(failure.code, missingAudio(failure)
+                        ? "Audio input modality is not enabled for this model" : "Gemini speech input failed");
+            });
+        }
+        return model(false).thenCompose(model -> AiClient.send(openAiTranscribe(model, wav)).thenApply(json -> json.has("text")
                         ? json.get("text").getAsString().strip() : ""));
+    }
+
+    private static boolean missingAudio(AiException failure) {
+        return failure.code.equals("bad_model") && failure.detail.strip()
+                .matches("(?i)Audio input modality is not enabled for this model[.]?");
+    }
+
+    private CompletableFuture<String> transcribeGemini(byte[] wav) {
+        if (!listenModel.isEmpty() && !listenModel.equalsIgnoreCase("auto")) {
+            return listenGemini(listenModel.replaceFirst("^models/", ""), wav, false);
+        }
+        String cache = base + "|" + key.hashCode();
+        return listeners(cache).thenCompose(models -> listenGemini(models.getFirst(), wav, true)
+                .exceptionallyCompose(error -> {
+                    AiException failure = AiException.of(error);
+                    if (models.size() < 2 || !missingAudio(failure)) {
+                        return CompletableFuture.failedFuture(failure);
+                    }
+                    // One alternate, never recursive. Remember it only after a valid response.
+                    List<String> remaining = List.copyOf(models.subList(1, models.size()));
+                    return listenGemini(remaining.getFirst(), wav, true).thenApply(text -> {
+                        LISTENERS.replace(cache, models, remaining);
+                        return text;
+                    });
+                }));
+    }
+
+    private static List<String> rankedListeners(List<String> names) {
+        return LISTEN_ORDER.stream().filter(id -> names.contains(id) || names.contains("models/" + id)).toList();
+    }
+
+    private CompletableFuture<List<String>> listeners(String cache) {
+        if (key.isEmpty()) return CompletableFuture.failedFuture(new AiException("no_key", ""));
+        List<String> known = LISTENERS.get(cache);
+        if (known != null) return CompletableFuture.completedFuture(known);
+        HttpRequest list = HttpRequest.newBuilder(URI.create(base + "/models?pageSize=1000"))
+                .header("x-goog-api-key", key).timeout(Duration.ofSeconds(30)).GET().build();
+        return AiClient.send(list).thenApply(json -> {
+            if (!json.has("models") || !json.get("models").isJsonArray()) {
+                throw new AiException("bad_response", "Invalid Gemini model list");
+            }
+            List<String> names = new java.util.ArrayList<>();
+            for (JsonElement item : json.getAsJsonArray("models")) {
+                if (item.isJsonObject() && item.getAsJsonObject().has("name")) {
+                    names.add(item.getAsJsonObject().get("name").getAsString());
+                }
+            }
+            List<String> ranked = rankedListeners(names);
+            if (ranked.isEmpty()) throw new AiException("no_model", "No supported Gemini audio input model listed");
+            LISTENERS.put(cache, ranked);
+            return ranked;
+        });
+    }
+
+    private void logAttempt(String model, String endpoint) {
+        // Never log a URL, header, recording, transcript or arbitrary config string.
+        String id = model.matches("gemini-[a-zA-Z0-9._-]{1,80}") && !model.contains(key) ? model : "[custom]";
+        LOG.info("MaidLink Gemini speech input model={} endpoint={}", id, endpoint);
+    }
+
+    private CompletableFuture<String> listenGemini(String model, byte[] wav, boolean auto) {
+        Endpoint endpoint = new Endpoint(base, model);
+        if (TRANSCRIBERS.contains(model) || (auto && model.equals("gemini-3.1-flash-lite")) || INTERACTIONS_ONLY.contains(endpoint)) {
+            return interaction(model, wav);
+        }
+        logAttempt(model, "generateContent");
+        // Aliases can move between models. Learn the endpoint from a specific rejection,
+        // without resending audio on quota, transport, auth or ordinary model failures.
+        return AiClient.send(geminiTranscribe(model, wav)).thenApply(SpeechClient::geminiText)
+                .exceptionallyCompose(error -> {
+                    AiException failure = AiException.of(error);
+                    if (failure.code.equals("bad_model") && failure.detail.strip()
+                            .matches("(?i)This model only supports (?:the )?Interactions API[.]?")) {
+                        INTERACTIONS_ONLY.add(endpoint);
+                        return interaction(model, wav);
+                    }
+                    return CompletableFuture.failedFuture(failure);
+                });
+    }
+
+    private CompletableFuture<String> interaction(String model, byte[] wav) {
+        logAttempt(model, "interactions");
+        JsonObject body = new JsonObject();
+        body.addProperty("model", model);
+        body.addProperty("store", false);
+        JsonArray input = new JsonArray();
+        // Dedicated Transcribe accepts audio alone and defaults to verbatim output.
+        if (!TRANSCRIBERS.contains(model)) {
+            JsonObject instruction = new JsonObject();
+            instruction.addProperty("type", "text");
+            instruction.addProperty("text", TRANSCRIBE);
+            input.add(instruction);
+        }
+        JsonObject audio = new JsonObject();
+        audio.addProperty("type", "audio");
+        audio.addProperty("mime_type", "audio/wav");
+        audio.addProperty("data", Base64.getEncoder().encodeToString(wav));
+        input.add(audio);
+        body.add("input", input);
+        HttpRequest request = HttpRequest.newBuilder(URI.create(base + "/interactions"))
+                .header("content-type", "application/json")
+                .header("x-goog-api-key", key)
+                .header("Api-Revision", "2026-05-20")
+                .timeout(Duration.ofSeconds(60))
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
+                .build();
+        return AiClient.send(request).thenApply(SpeechClient::interactionText);
+    }
+
+    private static String interactionText(JsonObject json) {
+        try {
+            if (!"completed".equals(json.get("status").getAsString())) {
+                throw new AiException("bad_response", "Transcription did not complete");
+            }
+            StringBuilder out = new StringBuilder();
+            for (JsonElement element : json.getAsJsonArray("steps")) {
+                JsonObject step = element.getAsJsonObject();
+                if (!"model_output".equals(step.get("type").getAsString())) continue;
+                for (JsonElement item : step.getAsJsonArray("content")) {
+                    JsonObject part = item.getAsJsonObject();
+                    if ("text".equals(part.get("type").getAsString())) {
+                        out.append(part.get("text").getAsString());
+                    }
+                }
+            }
+            return out.toString().strip();
+        } catch (AiException e) {
+            throw e;
+        } catch (RuntimeException malformed) {
+            throw new AiException("bad_response", "Invalid transcription response");
+        }
     }
 
     private HttpRequest geminiTranscribe(String model, byte[] wav) {
@@ -304,8 +450,8 @@ public final class SpeechClient {
     public static String pick(AiProvider provider, boolean speaking, List<String> models) {
         String[] prefer;
         if (provider == AiProvider.GEMINI) {
-            // Gemini listens with its ordinary fast models.
-            prefer = speaking ? new String[]{"flash-preview-tts", "flash-tts", "tts"} : new String[]{"flash", "pro"};
+            if (!speaking) return rankedListeners(models).stream().findFirst().orElse("");
+            prefer = new String[]{"flash-preview-tts", "flash-tts", "tts"};
         } else {
             prefer = speaking ? new String[]{"gpt-4o-mini-tts", "mini-tts", "tts"}
                     : new String[]{"gpt-4o-mini-transcribe", "transcribe", "whisper"};
@@ -314,9 +460,7 @@ public final class SpeechClient {
             String best = "";
             for (String model : models) {
                 String m = model.toLowerCase(Locale.ROOT);
-                boolean speechModel = m.contains("tts") || m.contains("native-audio") || m.contains("live");
-                if (!m.contains(want) || (!speaking && provider == AiProvider.GEMINI
-                        && (speechModel || m.contains("lite") || m.contains("image") || m.contains("embed")))) {
+                if (!m.contains(want)) {
                     continue;
                 }
                 String id = model.startsWith("models/") ? model.substring("models/".length()) : model;

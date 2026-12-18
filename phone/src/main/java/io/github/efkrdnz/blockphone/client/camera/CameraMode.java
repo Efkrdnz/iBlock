@@ -124,7 +124,15 @@ public final class CameraMode {
         }
         openUntil = ticks + OPEN_TICKS;
         wasOpen = true;
-        PhoneLens.request(PhoneLens.PRIORITY_CAMERA, selfie, zoom, isWide());
+        requestLens();
+    }
+
+    private static void requestLens() {
+        if (videoMode) {
+            PhoneLens.requestVideo(selfie, zoom, isWide());
+        } else {
+            PhoneLens.request(PhoneLens.PRIORITY_CAMERA, selfie, zoom, isWide());
+        }
         if (recorder != null) {
             PhoneLens.requestEveryFrame();
         }
@@ -224,6 +232,10 @@ public final class CameraMode {
             return;
         }
         videoMode = value;
+        // A mode change and shutter press can arrive between two keepOpen ticks.
+        if (isActive()) {
+            requestLens();
+        }
         if (videoMode) {
             FFmpeg.ensure();
         }

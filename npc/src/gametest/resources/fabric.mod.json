@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "blocknpc-gametest",
+  "version": "1.0.0",
+  "name": "BlockNPC game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.github.efkrdnz.blocknpc.server.NpcGameTest"]
+  },
+  "depends": {
+    "blocknpc": "*"
+  }
+}

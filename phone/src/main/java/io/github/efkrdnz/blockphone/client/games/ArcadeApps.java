@@ -18,7 +18,10 @@ public final class ArcadeApps {
     private static final List<Game> GAMES = List.of(
             new Game("snake", SnakeGame::new),
             new Game("bricks", BrickBreakerGame::new),
-            new Game("stack", StackGame::new));
+            new Game("stack", StackGame::new),
+            new Game("chess", ChessGame::new),
+            new Game("pebble", PebbleGame::new),
+            new Game("prism", PrismGame::new));
 
     private ArcadeApps() {
     }

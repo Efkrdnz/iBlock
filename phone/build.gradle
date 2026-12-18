@@ -45,3 +45,14 @@ tasks.register('checkHandPointer', JavaExec) {
 }
 
 check.dependsOn 'checkPhoneBehavior', 'checkHandPointer'
+
+['Chess': 'chess.ChessCheck', 'ChessBots': 'chess.BotCheck',
+ 'Prism': 'client.games.PrismCheck', 'Pebble': 'client.games.PebbleCheck'].each { game, testClass ->
+    check.dependsOn tasks.register("check${game}", JavaExec) {
+        group = 'verification'
+        dependsOn verificationClasses
+        classpath = sourceSets.verification.runtimeClasspath
+        workingDir layout.buildDirectory.get().asFile
+        mainClass = "io.github.efkrdnz.blockphone.${testClass}"
+    }
+}

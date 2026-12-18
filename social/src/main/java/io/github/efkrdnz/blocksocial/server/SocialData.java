@@ -266,6 +266,8 @@ public final class SocialData extends PersistentState {
         public UUID author;
         public long time;
         public String imageId;
+        @Nullable public String video;
+        public int videoBytes;
         public int width;
         public int height;
         public String caption;
@@ -280,6 +282,10 @@ public final class SocialData extends PersistentState {
             nbt.putUuid("author", author);
             nbt.putLong("time", time);
             nbt.putString("image", imageId);
+            if (video != null) {
+                nbt.putString("video", video);
+                nbt.putInt("videoBytes", videoBytes);
+            }
             nbt.putInt("w", width);
             nbt.putInt("h", height);
             nbt.putString("caption", caption);
@@ -308,6 +314,10 @@ public final class SocialData extends PersistentState {
             post.author = nbt.getUuid("author");
             post.time = nbt.getLong("time");
             post.imageId = nbt.getString("image");
+            if (nbt.contains("video")) {
+                post.video = nbt.getString("video");
+                post.videoBytes = nbt.getInt("videoBytes");
+            }
             post.width = nbt.getInt("w");
             post.height = nbt.getInt("h");
             post.caption = nbt.getString("caption");

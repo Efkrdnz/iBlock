@@ -115,8 +115,9 @@ public class FeedScreen extends PostListScreen {
         if (client == null || !SocialClient.available()) {
             return;
         }
-        client.setScreen(GalleryScreen.picker(this, Text.translatable("blockgram.blocksocial.pick"),
-                photo -> client.setScreen(new ComposeScreen(this, photo))));
+        client.setScreen(GalleryScreen.mediaPicker(this, Text.translatable("blockgram.blocksocial.pick"),
+                true, SocialClient.videoPosts(), GalleryScreen.Tab.PHOTOS,
+                photo -> client.setScreen(new ComposeScreen(this, photo)), () -> {}));
     }
 
     /** Inserting the banner above the current post should not move it under the reader. */

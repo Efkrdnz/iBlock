@@ -23,6 +23,7 @@ public class BlockPhone implements ModInitializer {
         PhoneItems.register();
         StarterPhone.register();
         NotePayloads.register();
+        io.github.efkrdnz.blockphone.chess.ChessServer.register();
         io.github.efkrdnz.blockphone.net.NearbyPhotos.register();
         PhoneLights.register();
         io.github.efkrdnz.blockphone.net.PhoneUpPayloads.register();
